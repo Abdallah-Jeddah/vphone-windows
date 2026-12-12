@@ -338,7 +338,6 @@ function Show-VphoneShell([switch]$Wait) {
 [DllImport("user32.dll", EntryPoint = "SendMessageW")] public static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
 [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
 [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
-[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
 [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int hh, bool repaint);
 [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int cmd);
 [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hh, uint flags);
@@ -347,13 +346,13 @@ function Show-VphoneShell([switch]$Wait) {
 public struct RECT { public int L, T, R, B; }
 '@
     [void][VPhone.Win]::SetProcessDPIAware()
-    Add-Type -Path (Join-Path $PSScriptRoot 'vphone-window-control.cs') -ReferencedAssemblies System.Windows.Forms
+    Add-Type -Path (Join-Path $PSScriptRoot 'vphone-window-control.cs')
     # Its own taskbar button and icon, not PowerShell's.
     [void][VPhone.Win]::SetCurrentProcessExplicitAppUserModelID('AtomSprout.vphone-windows')
     [Windows.Forms.Application]::EnableVisualStyles()
 
     # ready: iOS answers. unlock: unlock attempts left after boot. native: the picture's own size.
-    $st = @{ phone = [IntPtr]::Zero; ready = (-not $Wait); unlock = 0; native = @(860, 1864); closing = $false; pid = $QemuPid; fullScreen = $false }
+    $st = @{ phone = [IntPtr]::Zero; ready = (-not $Wait); unlock = 0; native = @(860, 1864); closing = $false; pid = $QemuPid }
     # Which phone this is, from its folder, and the size of its picture.
     $info = if ($VM) { Get-PhoneInfo $VM } else { $null }
     if ($VM -and (Test-Path -LiteralPath (Join-Path $VM 'gfx-res')) -and (Get-Content -LiteralPath (Join-Path $VM 'gfx-res') -Raw) -match '^\s*(\d+)x(\d+)') {
@@ -874,7 +873,6 @@ public struct RECT { public int L, T, R, B; }
     $chrome = { $menu.Height + $bar.Height }.GetNewClosure()
     $setScale = {
         param([double]$s)
-        if ($st.fullScreen) { return }
         $area = [Windows.Forms.Screen]::FromControl($f).WorkingArea
         $f.WindowState = 'Normal'
         $frame = $f.Height - $f.ClientSize.Height
@@ -887,10 +885,6 @@ public struct RECT { public int L, T, R, B; }
         $f.Left = [math]::Max($area.Left, $f.Left); $f.Top = [math]::Max($area.Top, $f.Top)
     }.GetNewClosure()
     $mView = New-Object Windows.Forms.ToolStripMenuItem; $mView.Text = '&View'
-    $fullScreen = New-Object Windows.Forms.ToolStripMenuItem('Full Screen')
-    $fullScreen.ShortcutKeyDisplayString = 'F11'
-    $fullScreenKeys = New-Object VPhone.FullScreenHotKeys
-    [void]$mView.DropDownItems.Add($fullScreen)
     foreach ($z in @(@('&Actual size', 1.0, ($K::Control -bor $K::D1)), @('&75%', 0.75, ($K::Control -bor $K::D2)),
                      @('&50%', 0.5, ($K::Control -bor $K::D3)), @('&Fit to screen', 0.0, ($K::Control -bor $K::D0)))) {
         $i = New-Object Windows.Forms.ToolStripMenuItem
@@ -1025,43 +1019,13 @@ public struct RECT { public int L, T, R, B; }
     # 0x4014: no z-order change, no activation, and do not wait for the other process.
     $place = {
         if ($st.phone -ne [IntPtr]::Zero -and $f.WindowState -ne 'Minimized') {
-            # The picture window fits and centres the picture in this rectangle, and maps input
-            # through that same picture rectangle, excluding the black bars.
             $r = $view.RectangleToScreen($view.ClientRectangle)
             [void][VPhone.Win]::SetWindowPos($st.phone, [IntPtr]::Zero, $r.X, $r.Y, $r.Width, $r.Height, 0x4014)
         }
         if ($view.ClientSize.Height -gt 0) { $zoom.Text = '{0:P0}' -f ($view.ClientSize.Height / [double]$st.native[1]) }
     }.GetNewClosure()
-    $toggleFullScreen = {
-        if (-not $st.fullScreen) {
-            # Capture the monitor before removing the frame or changing WindowState.
-            $bounds = [Windows.Forms.Screen]::FromControl($f).Bounds
-            $st.window = @{ bounds = $f.Bounds; restore = $f.RestoreBounds; state = $f.WindowState
-                border = $f.FormBorderStyle; menu = $menu.Visible; bar = $bar.Visible }
-            $st.fullScreen = $true
-            $f.WindowState = 'Normal'; $f.FormBorderStyle = 'None'
-            $menu.Visible = $false; $bar.Visible = $false
-            $f.Bounds = $bounds
-        } else {
-            $saved = $st.window
-            $st.fullScreen = $false
-            $f.WindowState = 'Normal'; $f.FormBorderStyle = $saved.border
-            $menu.Visible = $saved.menu; $bar.Visible = $saved.bar
-            if ($saved.state -eq 'Normal') { $f.Bounds = $saved.bounds }
-            else { $f.Bounds = $saved.restore }
-            $f.WindowState = $saved.state
-        }
-        $fullScreen.Checked = [bool]$st.fullScreen
-        $f.PerformLayout()
-        & $place
-        if ($st.phone -ne [IntPtr]::Zero) { [void][VPhone.Win]::SetForegroundWindow($st.phone) }
-        $fullScreenKeys.Update($f.Handle, $st.phone, [bool]$st.fullScreen)
-    }.GetNewClosure()
-    $fullScreen.Add_Click($toggleFullScreen)
-    $fullScreenKeys.Add_ToggleRequested($toggleFullScreen)
     $controlTimer = New-Object Windows.Forms.Timer; $controlTimer.Interval = 30
     $controlTimer.Add_Tick({
-        $fullScreenKeys.Update($f.Handle, $st.phone, [bool]$st.fullScreen)
         if (-not $st.control) { return }
         $line = $null
         for ($n = 0; $n -lt 64 -and $st.control.Replies.TryDequeue([ref]$line); $n++) {
@@ -1096,10 +1060,9 @@ public struct RECT { public int L, T, R, B; }
             if ($st.profile) { & $sendMap $st.profile }
         }
     }.GetNewClosure())
-    $controlTimer.Start()
+    if ($st.control) { $controlTimer.Start() }
     $positionTimer = New-Object Windows.Forms.Timer; $positionTimer.Interval = 100
     $positionTimer.Add_Tick({
-        $fullScreenKeys.Update($f.Handle, $st.phone, [bool]$st.fullScreen)
         if ($f.WindowState -eq 'Minimized') { return }
         $point = $view.PointToClient([Windows.Forms.Cursor]::Position)
         # The SDL picture fits within the view; exclude any letterbox bars during resizing.
@@ -1117,7 +1080,6 @@ public struct RECT { public int L, T, R, B; }
     }.GetNewClosure())
     $launcher = Join-Path $PSScriptRoot 'vphone.ps1'
     $f.Add_FormClosed({
-        $fullScreenKeys.Dispose()
         $controlTimer.Stop(); $controlTimer.Dispose(); $positionTimer.Stop(); $positionTimer.Dispose()
         if ($st.control) { $st.control.Dispose() }
         if ($st.switch) {
@@ -1131,7 +1093,7 @@ public struct RECT { public int L, T, R, B; }
     $f.Add_Move($place)
     # After a drag, bring the width back to the picture's shape so there are no black bars.
     $f.Add_ResizeEnd({
-        if ($st.fullScreen -or $f.WindowState -ne 'Normal' -or $view.ClientSize.Height -le 0) { return }
+        if ($f.WindowState -ne 'Normal' -or $view.ClientSize.Height -le 0) { return }
         & $setScale ($view.ClientSize.Height / [double]$st.native[1])
     }.GetNewClosure())
 

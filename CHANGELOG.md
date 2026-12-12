@@ -2,8 +2,6 @@
 
 ## Unreleased
 
-- Added "View > Full Screen" (F11); F11 or Esc restores the previous window and bars.
-
 ## 0.5.31 — 2026-12-12
 
 ### Changed
