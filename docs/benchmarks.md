@@ -522,7 +522,8 @@ The save itself took 47 to 61 s for 6.2 to 8.2 GB after a short use, and up to 1
 Apps opened by taps on the restored phone of the second run, four rounds of eight starting
 12 s after the start of QEMU: median 1.72 s until the app appeared (one of eight did not
 appear), then 1.57, 1.29 and 1.20 s. On the third run, three rounds: 1.50, 1.28 and 1.23 s,
-every app appeared. The translated code is not saved, so the first rounds
+every app appeared. On a fourth run (7.4 s to a running phone, a tap accepted at 10.2 s),
+four rounds: 1.57, 1.23, 1.24 and 1.18 s, every app appeared. The translated code is not saved, so the first rounds
 translate everything again; a settled phone that was started cold gives 1.2 to 1.3 s.
 
 What these numbers do not say: the restored phone is not shown to be stable. With the

@@ -872,10 +872,10 @@ first.
       - The order of the two devices matters. With the surfaces mapped before the GPU
         device resumed, the picture stopped within a minute in two runs of three, and
         metal2vulkan reported three reservations of texture ids that came too late and were
-        ignored. With the GPU device resumed first (two runs), the restored phone opened
-        32 and 24 apps by taps over six and four minutes, all but the first round at the
-        usual speed, and one such reservation was still ignored. Two runs of minutes are
-        not proof of a stable phone.
+        ignored. With the GPU device resumed first (three runs), the restored phone opened
+        32, 24 and 32 apps by taps over four to six minutes, all but the first round at
+        the usual speed, and one such reservation was still ignored. Three runs of minutes
+        are not proof of a stable phone.
       - Going on in the same QEMU after a save (resume without a load) ended the process.
         reims-vgpu's own notes say a resume in place loses the root command ring (the live
         root is torn down as the saved one is set), so going on after a save needs the
