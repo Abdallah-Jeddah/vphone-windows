@@ -498,3 +498,27 @@ of that, the translated code itself 51 to 58%. More guest CPUs than performance 
 everything slower, the efficiency cores included.
 
 Not verified: any other PC or phone model; apps that are not Apple's; games.
+
+## A start from a saved state (test build)
+
+Measured on 2026-12-12 on the PC of this page (i9-14900F, RTX 4080 SUPER, 32 GB) with the
+iPhone 16 on iOS 27.0.1, 8 GB of memory and eight guest CPUs, in a test build of QEMU that is
+not released (what it changes is in the [roadmap](ROADMAP.md)). The phone was started, left
+for two minutes after the unlock, stopped, its state written to a file on an NVMe disk with
+QEMU's `migrate file:`, QEMU ended, and a new QEMU started with that file. One run for the
+times after the load; three for the save.
+
+| | Cold start (0.5.31) | From the saved state |
+|---|---|---|
+| Start of QEMU to a running phone | 74 s (to the unlock) | 7.5 s |
+| Control service answers the unlock request | 74 s | 7.8 s |
+| First picture taken through the control service | - | 9.7 s |
+| A tap is accepted | 96 to 103 s | 10.2 s |
+
+The save itself took 60 to 61 s for 8.1 to 8.2 GB after a short use, and up to 111 s and
+11 GB in earlier runs.
+
+What these numbers do not say: the restored phone is not stable. In one run it opened
+sixteen apps by taps at the usual speed (median 1.32 and 1.22 s until the app appeared, two
+rounds of eight); in two other runs launches began to fail within the first minute and the
+picture then stopped. No crash line was logged in any run.

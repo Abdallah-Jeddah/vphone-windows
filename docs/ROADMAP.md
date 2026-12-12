@@ -853,20 +853,41 @@ first.
       Saving the sound device's state made the load fail at the disk device; not looked
       into. So the CPU, memory, disk and control channel are not the obstacle. What is: the
       state the GPU keeps on the Windows side, which a restored iOS still counts on, and the
-      size and time of a plain save (111 s in a third run). Ending iOS's display server on
-      the restored phone made iOS start it and SpringBoard again, and still no frame came:
-      what is missing is not only what the display server made, but what the kernel's
-      driver set up with the device at the start (its registers, its command ring, its
-      memory mappings), all of which is held by reims-vgpu on the Windows side. reims-vgpu
-      can already hand out that state and take it back (`rvg_device_will_suspend` and the
-      calls after it), which QEMU never calls. In a last test QEMU called them: suspend
-      before the save (428 bytes of state), resume after the load. The device accepted the
-      state, and the restored iOS made textures, pipelines and render passes on the GPU
-      again. Still no frame reached the window, with or without a restart of the display
-      server. The part left is the second device, the one that maps the guest's IOSurfaces:
-      it has no suspend state, and writing its ring registers again was not enough. Next:
-      give that device a state of its own (its registers, counters and the mapped ids), then
-      shorten the save.
+      size and time of a plain save. Ending iOS's display server on the restored phone
+      made iOS start it and SpringBoard again, and still no frame came: what is missing is
+      what the kernel's driver set up with the two graphics devices at the start, which
+      reims-vgpu holds on the Windows side. Both were then made again in the test build:
+      - The GPU device. reims-vgpu can already hand out its state and take it back
+        (`rvg_device_will_suspend` and the calls after it), which QEMU never calls. The test
+        calls them: suspend when the machine is stopped for the save (428 bytes of state),
+        resume after the load.
+      - The IOSurface device, which has no suspend state. The test notes the guest's ring
+        registers and which surface ids are mapped (read from the ring at each doorbell),
+        and after a load sets the registers again and runs a map command for each id.
+      With both, the restored phone draws: 7.5 s from the start of QEMU to a running phone,
+      a picture at 9.7 s and a tap accepted at 10.2 s, against 74 s to the unlock and 22 to
+      29 s more until a tap is accepted on a cold start (numbers and conditions in
+      [benchmarks.md](benchmarks.md#a-start-from-a-saved-state-test-build)). It is not
+      usable yet:
+      - The picture stops after a while. In one run the restored phone opened sixteen apps
+        by taps over three minutes at the usual speed; in two others launches began to fail
+        within the first minute and then nothing was drawn. On the restored phone
+        metal2vulkan reports that a reservation of texture ids came too late and was
+        ignored, which is the first thing to look at.
+      - Going on in the same QEMU after a save (resume without a load) ended the process.
+      - A phone restored once, saved again and restored again did not answer for two
+        minutes and did not open apps.
+      - The translated code is not part of the state, so everything is translated again
+        after a load.
+      - The sound device and the power source device are left out of the state; sound on a
+        restored phone was not checked.
+      - The save takes 60 to 111 s and 8 to 11 GB, too long for "when the window is
+        closed".
+      - A saved state fits the disk only as it was at the save: loading one state twice,
+        or after the phone ran from a cold start in between, would damage the phone's
+        files. The app has to delete the state when it loads it.
+      The test changes are kept as a patch outside the repository; none of it is in a
+      release.
 - Not planned: iOS 16. It has no driver for the paravirtual GPU, only for a real iPhone's GPU,
   so it would be drawn by the CPU, which is no use for games (asked on 2026-12-11).
 
