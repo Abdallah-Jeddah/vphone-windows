@@ -846,7 +846,12 @@ All stay on 0.5.x. The details and what was measured so far are in the list belo
   1.6 to 1.8 s instead of 1.2 to 1.3 s, while iOS's background services keep all eight guest
   CPUs busy. Find which of them can be put off or turned off, by a menu and a hint, not by
   changing the phone's settings unasked. Worth less once most starts come from a saved
-  state; it may be dropped or replaced then.
+  state; it may be dropped or replaced then. Measured on 2026-12-12
+  ([benchmarks](benchmarks.md#what-is-busy-after-a-cold-start-and-reduce-motion)): the
+  work is Spotlight's indexing, media analysis, asset checks and the Stocks widget, 3 to 4.6
+  guest CPUs for the first two minutes after the unlock, and it is over after three.
+  Reduce Motion does not make an app appear sooner (1.25 s against 1.29 s); the screen
+  settles 0.17 s sooner.
 
 Not in these versions: making each app open faster by translating memory access another
 way. That is months of work for a gain estimated at 10 to 20%, an estimate and not a

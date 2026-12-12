@@ -530,3 +530,38 @@ What these numbers do not say: the restored phone is not shown to be stable. Wit
 surfaces mapped before the GPU device resumed, launches began to fail within the first
 minute and the picture then stopped in two runs of three. No crash line was logged in any
 run.
+
+## What is busy after a cold start, and Reduce Motion
+
+Measured on 2026-12-12 on the PC of this page with the iPhone 16 on iOS 27.0.1, eight guest
+CPUs, in a build from the sources of 0.5.31. One run each.
+
+After the unlock (79 s after the start), the busiest processes were listed every 20 s
+through the control service. For the first two minutes iOS's own background work used 2.8 to
+4.6 guest CPUs; from three minutes on it used almost none. The list shows only the thirteen
+busiest processes at a time, so the sums are a lower bound.
+
+| Seconds after the unlock | Guest CPUs busy (sum of the listed processes) | Busiest |
+|---|---|---|
+| 20 to 60 | 2.8 to 3.5 | mobileassetd, modelcatalogd, chronod, assetsd, StocksWidget |
+| 80 to 120 | 3.5 to 4.6 | StocksWidget, fileindexerd, searchd, mediaanalysisd, spotlightknowledged |
+| 140 to 160 | 1.1 | StocksWidget (one whole guest CPU for about 100 s) |
+| 180 to 280 | 0.03 to 0.15 | none |
+
+So the slow first minutes are Spotlight's indexing, media analysis, asset checks and a
+widget, not the launches themselves.
+
+Reduce Motion (Settings, Accessibility, Motion), set through the control service and set back
+after the test, with the eight-app tap test of "Opening an app by a tap", two rounds of eight
+each on the settled phone:
+
+| | Off | On |
+|---|---|---|
+| First change after the tap | 0.28 s | 0.28 s |
+| App appeared (median) | 1.29 s | 1.25 s |
+| Screen settled (median) | 1.56 s | 1.39 s |
+| Host CPU time per round | 69 to 76 s | 60 to 62 s |
+
+The app does not appear sooner; the screen comes to rest 0.17 s sooner and a round costs
+about 15% less CPU time. Whether SpringBoard had taken up the setting was not checked by
+eye, only through these numbers.
