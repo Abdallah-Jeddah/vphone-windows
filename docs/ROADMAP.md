@@ -965,7 +965,12 @@ If it is taken up again:
 - [ ] Either way: the watch's changes to the system without macOS tools (the same question as
       "change iOS before it is installed"), the first start, a 416x496 window, and, for pairing, an
       iPhone and a watch running together.
-- [ ] OpenGL ES: investigate whether it can work on the paravirtual GPU, or document it as a hard
+- [ ] OpenGL ES: three causes were found on 2026-12-12 and are written down in
+      [compatibility.md](compatibility.md#why-opengl-es-fails): the kernel patch that names the
+      renderer does not take effect on Linux, the host does not build a swizzled texture that
+      is written, and the host does not read OpenGL ES shaders. Next: make the kernel patch
+      take effect (and fail loudly), add the key to phones already made, then the host side.
+      Earlier note: investigate whether it can work on the paravirtual GPU, or document it as a hard
       limit. Three of the ten tested apps fail because of it, and two more probably do. Injecting
       ANGLE's Metal backend or building it into apps is not possible for third-party binaries.
 

@@ -43,7 +43,7 @@ logged for any of them.
 | [CaesarPad](https://github.com/chrissotraidis/caesarpad) | 0.1.1 | iPhone and iPad | yes, 24 s | yes | yes | Asks for the folder with the Caesar III data, as expected. |
 | [RAtouch](https://github.com/chrissotraidis/ratouch) | 0.1.3 | iPhone and iPad | yes, 2 s | yes | yes | Asks for the Red Alert data files, as expected. |
 | [VaultPad](https://github.com/chrissotraidis/vaultpad) | 0.1.1 | iPad only | yes, 2 s | yes | yes | Asks for the Fallout 2 folder, as expected. |
-| [Phira](https://github.com/TeamFlos/phira) | 0.6.7 | iPhone and iPad | yes, 6 s | yes | no | Black at 10 and 30 seconds; the process stays alive and uses almost no CPU. Not looked into yet. |
+| [Phira](https://github.com/TeamFlos/phira) | 0.6.7 | iPhone and iPad | yes, 6 s | yes | no | Black at 10 and 30 seconds; the process stays alive and uses almost no CPU. It draws with OpenGL ES; see [Why OpenGL ES fails](#why-opengl-es-fails). |
 
 The two apps made for the iPad only installed and opened on the iPhone.
 
@@ -63,7 +63,13 @@ window):
   minute without a touch during this.
 - Taps sent through the control service are in the phone's upright coordinates: for an app
   shown in landscape, a point at (x, y) of the picture is sent as (1 - y, x). `tools/try-app.py`
-  `--tap` does not turn them.
+  `--tap` turns them since the same day.
+- A second try at an ETPad practice round, with a touch every 20 seconds to keep the phone
+  awake: the engine's own screen came up with "CONNECTING..." and then "DOWNLOADING..." in a
+  corner on black, and stayed so for four and a half minutes, at 70 to 105 frames/s and about
+  one guest CPU. No round was reached. Why was not looked into.
+- osu! 2026.1211.1 (269 MB) installed over 2026.1204.0 in 13.5 seconds and drew its first-run
+  setup at 59 to 72 frames/s, using 1.0 guest CPU and 320 MB. It was not played.
 
 ## On the iPhone Duo
 
@@ -130,7 +136,8 @@ anything.
    that its context cannot be made current (VCMI's launcher). Apps that draw with Metal work,
    including Vulkan-on-Metal (RetroArch). Apple's OpenGL ES sits on a GPU driver the virtual
    phone does not have; the phone does carry `AppleMetalGLRenderer.bundle`, which draws OpenGL
-   ES through Metal on real devices, and why it is not used here was not looked into. Three of
+   ES through Metal on real devices. Why it is not used was found on 2026-12-12; see
+   [Why OpenGL ES fails](#why-opengl-es-fails) below. Three of
    ten stay unusable for this reason. PPSSPP fails the same way on its first start (it cannot
    create its OpenGL ES context) but falls back to Vulkan on the next one and then shows its
    menu. Up to 0.5.22 this page counted five here: DevilutionX was put here by mistake.
@@ -152,6 +159,41 @@ anything.
 
 Installing was never the problem: all ten installed, in 2 to 46 seconds (46 for RetroArch's
 450 MB).
+
+## Why OpenGL ES fails
+
+Looked into on 2026-12-12 with Phira 0.6.7 on the test PC (iPhone 16, iOS 27.0.1, version
+0.5.31 and a test build). Three things stand in the way, one after the other. Nothing here is
+fixed in a release yet.
+
+1. **The phone names no OpenGL ES renderer.** iOS finds its OpenGL ES renderer through the
+   `IOGLESBundleName` property of the graphics device's entry in the device registry. The
+   phone-making tools have a kernel patch that adds it (`kernel-cfw-paravirt_gles_renderer`),
+   and the phone folder's `PatchReceipt.plist` lists it as applied, but the key is in neither
+   the kernel file in the phone folder nor the running phone's registry, in all seven phone
+   folders checked. Without it `-[EAGLContext initWithAPI:]` returns nil for OpenGL ES 1, 2
+   and 3 (tried inside the phone through the control service's script method). The patch's
+   byte changes, done by hand on the same kernel, succeed; the tools' last check of their own
+   result is the step that fails on Linux, the caller does not look at the result, and the
+   receipt is written from the list of chosen patches. With the key added by hand to the
+   installed kernel of a throw-away phone, the phone starts, the registry shows
+   `IOGLESBundleName = AppleMetalGLRenderer`, and contexts are made for all three versions.
+2. **A texture kind the host does not build.** With contexts made, Phira started to draw and
+   ended after 5 seconds in `GLDContextRec::flushContextInternal` (an abort). The host had
+   refused a depth texture (`Depth32Float`, read as red, red, red, one) that may also be
+   rendered to: metal2vulkan answers "not implemented" for a swizzled texture with writes.
+3. **Shaders the host does not read.** With that texture built in a test build, the host
+   refused Phira's render pipelines: first for a mark the phone's compiler plug-in leaves on
+   an OpenGL ES shader it has rewritten (`vphone.gles.depth_clip_zero_to_one`), and with that
+   mark passed over, for the shader's language, which is stated as OpenGL ES where the host
+   takes only Metal. The work stopped here. What follows the language check is not known.
+
+The same day ClassiCube, which also links OpenGL ES, was tried on the throw-away phone: it
+showed its "Choose mode" screen as before and taps did nothing, so its trouble is not, or not
+only, the missing renderer.
+
+Not done: the fix in the phone-making tools was drafted but not built or run; a way to add
+the key to a phone that is already made was done by hand once, not made into a feature.
 
 ## osu! in play
 
