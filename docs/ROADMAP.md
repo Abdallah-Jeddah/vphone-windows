@@ -877,6 +877,9 @@ first.
         usual speed, and one such reservation was still ignored. Two runs of minutes are
         not proof of a stable phone.
       - Going on in the same QEMU after a save (resume without a load) ended the process.
+        reims-vgpu's own notes say a resume in place loses the root command ring (the live
+        root is torn down as the saved one is set), so going on after a save needs the
+        device stopped first, or a new process as in a load. Read in the code, not tried.
       - A phone restored once, saved again and restored again did not answer for two
         minutes and did not open apps.
       - The translated code is not part of the state, so everything is translated again
