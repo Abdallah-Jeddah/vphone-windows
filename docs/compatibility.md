@@ -25,6 +25,28 @@ first.
 | [PPSSPP](https://github.com/hrydgard/ppsspp) | 1.20.4 | OpenGL ES first; Vulkan through MoltenVK (so Metal) after a failed start | yes | yes, after one setting | its menu only | Its first start aborts with `Failed to create EAGLContext` (the phone's log, 2026-12-11, 0.5.23). PPSSPP then tries Vulkan by itself: the next start shows its main menu (Recent, Games, Homebrew & Demos), with no refused pipeline on the host. The start after a good one aborts again, so in four starts one after the other the result was abort, menu, abort, menu. Choosing Vulkan by hand ends that: in PPSSPP open the settings (the gear at the top), **Graphics**, **Backend**, **Vulkan**; after that, three starts one after the other all showed the menu. So: start it, let it close, start it again, then set the backend. No game was run. Whether 0.5.22 and earlier behaved the same is not known: they were started once per check. |
 | [Delta](https://github.com/rileytestut/Delta) | 1.6 | OpenGL ES | yes | no | no | Traps in `GameView.init` while its first view loads. |
 
+## Seven more games on 0.5.31
+
+2026-12-12, installed version 0.5.31, the iPhone 16 on iOS 27.0.1, eight guest CPUs, same PC.
+Each `.ipa` is the project's own unencrypted release. Each was installed and opened with
+`tools/try-app.py` and left for 60 seconds without a touch; pictures were taken 10 and 30
+seconds after the start (the picture at the end showed a dark screen for most, because the
+phone had dimmed). No game was played, nothing was downloaded inside an app, and no game
+data was added. Which graphics interface each uses was not looked at. No crash line was
+logged for any of them.
+
+| App | Version | Made for | Installs | Starts | Draws | What happens |
+|---|---|---|---|---|---|---|
+| [OpenTTDPad](https://github.com/chrissotraidis/OpenTTDPad) | 0.2.1 | iPad only | yes, 5 s | yes | yes | Its title screen with the moving map behind it and its first question, in landscape, at 55 frames/s, using 1.8 guest CPUs. The free graphics come with the app. |
+| [ETPad](https://github.com/chrissotraidis/etpad) | 0.1.1 | iPhone and iPad | yes, 21 s | yes | yes | Its start screen, in landscape, at about 100 frames/s. It offers to download the free game data; not done. |
+| [ClassiCube](https://www.classicube.net/) | 1.3.9 | iPhone and iPad | yes, 2 s | yes | yes | Asks whether to download 19.57 MB of resources, in landscape; not answered. |
+| [CaesarPad](https://github.com/chrissotraidis/caesarpad) | 0.1.1 | iPhone and iPad | yes, 24 s | yes | yes | Asks for the folder with the Caesar III data, as expected. |
+| [RAtouch](https://github.com/chrissotraidis/ratouch) | 0.1.3 | iPhone and iPad | yes, 2 s | yes | yes | Asks for the Red Alert data files, as expected. |
+| [VaultPad](https://github.com/chrissotraidis/vaultpad) | 0.1.1 | iPad only | yes, 2 s | yes | yes | Asks for the Fallout 2 folder, as expected. |
+| [Phira](https://github.com/TeamFlos/phira) | 0.6.7 | iPhone and iPad | yes, 6 s | yes | no | Black at 10 and 30 seconds; the process stays alive and uses almost no CPU. Not looked into yet. |
+
+The two apps made for the iPad only installed and opened on the iPhone.
+
 ## On the iPhone Duo
 
 2026-12-08, installed version 0.5.3, iOS 27.1 at 3x, same PC. Two apps were tried; no game was played.
