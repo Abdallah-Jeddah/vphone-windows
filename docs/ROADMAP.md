@@ -814,6 +814,45 @@ The direction from here: what the phone is good for once it is made. Making a ph
 for now. The use that counts is playing iOS games on a Windows PC; stability and speed in use come
 first.
 
+### The next versions (planned 2026-12-12)
+
+A plan, not a promise: each version is released only when what it changes was run and holds.
+All stay on 0.5.x. The details and what was measured so far are in the list below.
+
+| Version | What it is about | What a user would notice |
+|---|---|---|
+| 0.5.32 | Games measured, and what they show fixed | More games run, and run longer |
+| 0.5.33 | A start from a saved state, as an experimental menu item | A start of about 10 s in place of about 100 s |
+| 0.5.34 | The saved state made fit for daily use | A save short enough for closing the window |
+| 0.5.35 | The first minutes after a cold start | Apps open less slowly right after a start |
+
+- **0.5.32, games.** Three to five games measured for start, loading, frame rate and
+  crashes, and fixes for what that shows. It comes first because games are the use that
+  counts and everything measured on 2026-12-12 was Apple's own apps. It needs unencrypted
+  game `.ipa` files, which are not agreed yet; without them the plan starts at 0.5.33.
+- **0.5.33, saved state, experimental.** Make a phone that was restored, saved and restored
+  again work. Delete the state file as it is loaded and fall back to a cold start when a
+  load fails, so that one state is never used twice against a changed disk. Give
+  reims-vgpu's IOSurface device a real save and restore in place of the test build's
+  replay. A menu item; closing the window keeps doing what it does now. Released only after
+  ten or more save and restore rounds, and an hour of use with a game on a restored phone,
+  without a stalled picture or damaged files. The cause of the failing second restore is
+  not known, which is the largest unknown here.
+- **0.5.34, saved state for daily use.** Shorten the save (47 to 111 s and 6 to 11 GB
+  now): write only memory in use, write with several threads. Check sound on a restored
+  phone and add what is missing. Make going on in the same process after a save work, so
+  that a state can be saved without closing the window.
+- **0.5.35, the first minutes.** For four to five minutes after a cold start apps open in
+  1.6 to 1.8 s instead of 1.2 to 1.3 s, while iOS's background services keep all eight guest
+  CPUs busy. Find which of them can be put off or turned off, by a menu and a hint, not by
+  changing the phone's settings unasked. Worth less once most starts come from a saved
+  state; it may be dropped or replaced then.
+
+Not in these versions: making each app open faster by translating memory access another
+way. That is months of work for a gain estimated at 10 to 20%, an estimate and not a
+measurement; whether it is worth it is to be decided after the games are measured, and it
+would not be a 0.5.x version.
+
 - [ ] A games table. Fifteen to twenty unencrypted game `.ipa` files (2D, casual, older 3D, small
       Unity games) through `tools/try-app.py`: installs, draws, frame rate, guest CPUs used, touch,
       sound, and ten to fifteen minutes of play each for crashes, hangs and memory. Only osu! was
