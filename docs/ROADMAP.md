@@ -869,11 +869,12 @@ first.
       29 s more until a tap is accepted on a cold start (numbers and conditions in
       [benchmarks.md](benchmarks.md#a-start-from-a-saved-state-test-build)). It is not
       usable yet:
-      - The picture stops after a while. In one run the restored phone opened sixteen apps
-        by taps over three minutes at the usual speed; in two others launches began to fail
-        within the first minute and then nothing was drawn. On the restored phone
-        metal2vulkan reports that a reservation of texture ids came too late and was
-        ignored, which is the first thing to look at.
+      - The order of the two devices matters. With the surfaces mapped before the GPU
+        device resumed, the picture stopped within a minute in two runs of three, and
+        metal2vulkan reported three reservations of texture ids that came too late and were
+        ignored. With the GPU device resumed first (one run), the restored phone opened
+        32 apps by taps over six minutes, the last sixteen at the usual speed, and one
+        such reservation was still ignored. One run is not proof of a stable phone.
       - Going on in the same QEMU after a save (resume without a load) ended the process.
       - A phone restored once, saved again and restored again did not answer for two
         minutes and did not open apps.
