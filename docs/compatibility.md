@@ -47,6 +47,24 @@ logged for any of them.
 
 The two apps made for the iPad only installed and opened on the iPhone.
 
+Later the same day the two downloads the apps offer were made from inside the apps, by
+taps sent through the control service (the PC's screen was locked, so nobody watched the
+window):
+
+- ClassiCube downloaded its 19.57 MB of resources and showed its "Choose mode" screen, this
+  time upright with its buttons cut off at the left edge. Taps on those buttons did nothing.
+  Whether that is the app's layout on a phone, the taps, or the picture is not known.
+- ETPad downloaded the free game data and showed "Original game data verified", then its
+  list of practice maps. After a practice round was asked for, the window received about 30
+  frames/s for a minute while pictures taken through the control service were black; after
+  a map was chosen it received 120 frames/s while iOS compiled shaders
+  (`MTLCompilerService` at one whole guest CPU) and the picture taken still showed the
+  menu. Whether a round was running was not seen. The phone dimmed and locked after a
+  minute without a touch during this.
+- Taps sent through the control service are in the phone's upright coordinates: for an app
+  shown in landscape, a point at (x, y) of the picture is sent as (1 - y, x). `tools/try-app.py`
+  `--tap` does not turn them.
+
 ## On the iPhone Duo
 
 2026-12-08, installed version 0.5.3, iOS 27.1 at 3x, same PC. Two apps were tried; no game was played.
