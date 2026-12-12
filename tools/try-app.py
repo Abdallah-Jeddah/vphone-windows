@@ -4,7 +4,10 @@
     python tools/try-app.py APP.ipa [--seconds 60] [--tap X,Y ...] [--out DIR] [--bundle ID]
 
 Writes screenshots (start, middle, end) and a JSON result next to them. Taps are in
-fractions of the screen (0.5,0.5 is the centre) and are sent ten seconds after launch.
+fractions of the picture as the app shows it (0.5,0.5 is the centre; 0,0 is the top left
+of a landscape picture too) and are sent ten seconds after launch. The phone dims and locks
+after about a minute without a touch unless the app keeps it awake, so a late screenshot
+can be dark.
 """
 import argparse, json, os, re, sys, time
 
@@ -16,6 +19,15 @@ def tap(x, y):
     vphoned.rpc('input.touch_sequence', {'events': [
         {'phase': 'down', 'x': x, 'y': y, 'delay_ms': 0},
         {'phase': 'up', 'x': x, 'y': y, 'delay_ms': 80}]})
+
+
+def landscape():
+    """Whether the picture is wider than high now."""
+    try:
+        r = vphoned.rpc('screen.screenshot', {})
+        return r.get('width', 0) > r.get('height', 0)
+    except (RuntimeError, SystemExit):
+        return False
 
 
 def process(pid):
@@ -82,8 +94,12 @@ def main():
     for sec in range(1, a.seconds + 1):
         time.sleep(max(0, start + sec - time.time()))
         if sec == 10 and a.tap and not tapped:
+            # The control service takes touches in the phone's upright coordinates.
+            turned = landscape()
             for xy in a.tap:
                 x, y = (float(v) for v in xy.split(','))
+                if turned:
+                    x, y = 1 - y, x
                 tap(x, y); time.sleep(1.5)
             tapped = True
         if sec % 5 == 0:
