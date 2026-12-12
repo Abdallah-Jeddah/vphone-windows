@@ -885,7 +885,10 @@ first.
       - The translated code is not part of the state, so everything is translated again
         after a load.
       - The sound device and the power source device are left out of the state; sound on a
-        restored phone was not checked.
+        restored phone was not checked. QEMU's virtio sound device is marked as not
+        migratable upstream and keeps no state for its streams, so sound after a load needs
+        either that state added or iOS made to open its streams again (read in the code,
+        not tried).
       - The save takes 60 to 111 s and 8 to 11 GB, too long for "when the window is
         closed".
       - A saved state fits the disk only as it was at the save: loading one state twice,
