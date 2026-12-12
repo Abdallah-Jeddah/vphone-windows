@@ -872,9 +872,10 @@ first.
       - The order of the two devices matters. With the surfaces mapped before the GPU
         device resumed, the picture stopped within a minute in two runs of three, and
         metal2vulkan reported three reservations of texture ids that came too late and were
-        ignored. With the GPU device resumed first (one run), the restored phone opened
-        32 apps by taps over six minutes, the last sixteen at the usual speed, and one
-        such reservation was still ignored. One run is not proof of a stable phone.
+        ignored. With the GPU device resumed first (two runs), the restored phone opened
+        32 and 24 apps by taps over six and four minutes, all but the first round at the
+        usual speed, and one such reservation was still ignored. Two runs of minutes are
+        not proof of a stable phone.
       - Going on in the same QEMU after a save (resume without a load) ended the process.
       - A phone restored once, saved again and restored again did not answer for two
         minutes and did not open apps.

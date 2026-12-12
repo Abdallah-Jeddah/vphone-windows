@@ -505,23 +505,24 @@ Measured on 2026-12-12 on the PC of this page (i9-14900F, RTX 4080 SUPER, 32 GB)
 iPhone 16 on iOS 27.0.1, 8 GB of memory and eight guest CPUs, in a test build of QEMU that is
 not released (what it changes is in the [roadmap](ROADMAP.md)). The phone was started, left
 for two minutes after the unlock, stopped, its state written to a file on an NVMe disk with
-QEMU's `migrate file:`, QEMU ended, and a new QEMU started with that file. Two runs for the
-times after the load (the second saved one minute after the unlock, with the GPU device
-resumed before the surfaces were mapped again); four for the save.
+QEMU's `migrate file:`, QEMU ended, and a new QEMU started with that file. Three runs for the
+times after the load (the second saved one minute after the unlock; the second and third
+with the GPU device resumed before the surfaces were mapped again); five for the save.
 
 | | Cold start (0.5.31) | From the saved state |
 |---|---|---|
-| Start of QEMU to a running phone | 74 s (to the unlock) | 7.5 and 6.1 s |
-| Control service answers the unlock request | 74 s | 7.8 and 6.5 s |
-| First picture taken through the control service | - | 9.7 and 8.3 s |
-| A tap is accepted | 96 to 103 s | 10.2 and 12.0 s |
+| Start of QEMU to a running phone | 74 s (to the unlock) | 7.5, 6.1 and 7.5 s |
+| Control service answers the unlock request | 74 s | 7.8, 6.5 and 8.1 s |
+| First picture taken through the control service | - | 9.7, 8.3 and 9.6 s |
+| A tap is accepted | 96 to 103 s | 10.2, 12.0 and 10.2 s |
 
 The save itself took 47 to 61 s for 6.2 to 8.2 GB after a short use, and up to 111 s and
 11 GB in earlier runs.
 
 Apps opened by taps on the restored phone of the second run, four rounds of eight starting
 12 s after the start of QEMU: median 1.72 s until the app appeared (one of eight did not
-appear), then 1.57, 1.29 and 1.20 s. The translated code is not saved, so the first rounds
+appear), then 1.57, 1.29 and 1.20 s. On the third run, three rounds: 1.50, 1.28 and 1.23 s,
+every app appeared. The translated code is not saved, so the first rounds
 translate everything again; a settled phone that was started cold gives 1.2 to 1.3 s.
 
 What these numbers do not say: the restored phone is not shown to be stable. With the
