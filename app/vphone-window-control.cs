@@ -4,8 +4,65 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using System.Runtime.InteropServices;
 
 namespace VPhone {
+    // Registration and message dispatch stay on the shell's UI thread.
+    public sealed class FullScreenHotKeys : System.Windows.Forms.IMessageFilter, IDisposable {
+        [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr window, int id, uint modifiers, uint key);
+        [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr window, int id);
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        const int F11Id = 0x5641, EscapeId = 0x5642;
+        const uint NoRepeat = 0x4000;
+        IntPtr shell, picture;
+        bool f11Registered, escapeRegistered, fullScreen, disposed;
+        public event EventHandler ToggleRequested;
+
+        public FullScreenHotKeys() {
+            System.Windows.Forms.Application.AddMessageFilter(this);
+        }
+        bool IsForeground() {
+            IntPtr active = GetForegroundWindow();
+            return shell != IntPtr.Zero && (active == shell || (picture != IntPtr.Zero && active == picture));
+        }
+        void Unregister() {
+            if (f11Registered) { UnregisterHotKey(shell, F11Id); f11Registered = false; }
+            if (escapeRegistered) { UnregisterHotKey(shell, EscapeId); escapeRegistered = false; }
+        }
+        public void Update(IntPtr window, IntPtr picture, bool fullScreen) {
+            if (disposed) return;
+            // The form may recreate its handle when its border changes.
+            if (shell != window) { Unregister(); shell = window; }
+            this.picture = picture; this.fullScreen = fullScreen;
+            if (!IsForeground()) { Unregister(); return; }
+            // Retry on later ticks if another application had a key registered.
+            if (!f11Registered) f11Registered = RegisterHotKey(shell, F11Id, NoRepeat, 0x7A);
+            if (fullScreen) {
+                if (!escapeRegistered) escapeRegistered = RegisterHotKey(shell, EscapeId, NoRepeat, 0x1B);
+            } else if (escapeRegistered) {
+                UnregisterHotKey(shell, EscapeId); escapeRegistered = false;
+            }
+        }
+        public bool PreFilterMessage(ref System.Windows.Forms.Message message) {
+            if (disposed || message.Msg != 0x0312 || message.HWnd != shell) return false; // WM_HOTKEY
+            int id = message.WParam.ToInt32();
+            if (id != F11Id && id != EscapeId) return false;
+            // A queued hot key can outlive a foreground or full-screen change.
+            if (!IsForeground()) { Unregister(); return true; }
+            if ((id == F11Id && f11Registered) || (id == EscapeId && escapeRegistered && fullScreen)) {
+                EventHandler handler = ToggleRequested;
+                if (handler != null) handler(this, EventArgs.Empty);
+            }
+            return true;
+        }
+        public void Dispose() {
+            if (disposed) return;
+            disposed = true;
+            Unregister();
+            System.Windows.Forms.Application.RemoveMessageFilter(this);
+        }
+    }
+
     // All connect/read/write/wait/close operations belong to background threads.
     public sealed class WindowControl : IDisposable {
         public readonly ConcurrentQueue<string> Replies = new ConcurrentQueue<string>();

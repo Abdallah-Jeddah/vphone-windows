@@ -39,11 +39,20 @@ picture. The status bar shows percentages such as **x 85.0  y 80.2**, sampled by
 a 100 ms timer while enabled. Bars and window chrome are excluded. Turn it off
 to read action results without the coordinates replacing them.
 
+**View > Full Screen** (F11) fits the picture to the current monitor without
+changing profile coordinates; black bars are excluded. F11 or Esc returns to the
+previous window. The status bar is hidden in full screen, so measure coordinates
+in the window first. While the shell or picture window has focus, F11 is reserved
+for the shell and Esc cannot act as a mapped key while in full screen.
+Game controls in full screen, the F11 and Esc keys pressed by hand and a second
+monitor remain unverified.
+
 ## Rotation and pinch
 
 **View > Rotate left** (**Ctrl+Left**) and **Rotate right** (**Ctrl+Right**) turn
 the picture by a quarter turn. The shell changes shape and keeps the picture's
-scale if it fits, otherwise it fits the screen's working area. Since 0.5.28 iOS
+scale if it fits, otherwise it fits the screen's working area. In full screen the
+window stays on its monitor and the turned picture fits inside it. Since 0.5.28 iOS
 is also told that the device was turned, so an iPad's Home Screen and apps that
 support it go to landscape, as on a real device. An app that keeps one
 orientation stays as it is. On an iPhone Duo only the picture is turned. Before

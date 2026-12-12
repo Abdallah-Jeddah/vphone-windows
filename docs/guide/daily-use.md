@@ -86,6 +86,7 @@ the phone with an app open.
 
 | Item | Shortcut |
 |---|---|
+| Full Screen | F11 |
 | Actual size | Ctrl+1 |
 | 75% | Ctrl+2 |
 | 50% | Ctrl+3 |
@@ -99,6 +100,20 @@ mini goes to landscape. See [Rotation and pinch](game-controls.md#rotation-and-p
 Rotation turns the picture only; iOS is not told to turn. Use it for games that draw in landscape.
 
 The shell limits the size to the screen's working area. You can also drag the window edges; the picture scales with it. The window initially leaves part of the screen free. The status bar shows zoom along with startup state, action results and install progress.
+
+**View > Full Screen** (F11) removes the window border, menu bar and status bar and
+fills the monitor the window is on, including the taskbar area. The picture fits as
+large as possible with its aspect ratio kept, centred between black bars. Press
+F11 again or Esc to restore the previous window position, size, border and bars.
+Mouse touches and game-control coordinates still refer to the picture, excluding
+the black bars. While the shell or picture window has focus, F11 is reserved for
+the shell and Esc is reserved while in full screen. Registration follows focus
+changes on the shell timer, releasing the keys for other applications.
+Checked on 2026-12-12 with a running iPhone 16 on one 4K monitor at 150% scaling,
+with the PC locked and the switch made by a test trigger: the window and the picture
+window covered the whole monitor, and the second switch put both back exactly where
+they were. Not verified: the F11 and Esc keys pressed by hand, how the picture and
+the black bars look, mouse touches in full screen, and a second monitor.
 
 ## Help menu
 
