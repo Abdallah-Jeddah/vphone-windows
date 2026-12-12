@@ -531,6 +531,25 @@ surfaces mapped before the GPU device resumed, launches began to fail within the
 minute and the picture then stopped in two runs of three. No crash line was logged in any
 run.
 
+## Mapping a guest page on a fault (test program)
+
+2026-12-12, test PC (Core i9-14900F, Windows 11), a standalone C program built with clang
+`-O2`, not the emulator: a 64 GiB address range reserved as a placeholder, a pagefile-backed
+section of 20,000 pages of 16 KiB, a vectored exception handler that on an access violation
+splits a 16 KiB placeholder out of the range and maps the section's page there
+(`MapViewOfFile3`), and a loop that touches each page once. Two runs.
+
+| Step | Time |
+|---|---|
+| Access violation, mapping of 16 KiB, retry | 3.40 and 3.38 microseconds |
+| Unmapping one such view | 1.16 and 1.10 microseconds |
+| Changing the protection of one mapped 16 KiB (`VirtualProtect`) | 0.32 and 0.30 microseconds |
+
+This is what one fill would cost if guest memory were mirrored into the emulator's own
+address space in place of the software TLB; see the roadmap's note on translating memory
+access another way. Not measured: the cost with several threads faulting at once, and how
+many fills would be needed.
+
 ## What is busy after a cold start, and Reduce Motion
 
 Measured on 2026-12-12 on the PC of this page with the iPhone 16 on iOS 27.0.1, eight guest

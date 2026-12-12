@@ -833,8 +833,37 @@ What the measurements of that day leave for the next versions:
   ([benchmarks](benchmarks.md#what-is-busy-after-a-cold-start-and-reduce-motion)). Nothing is
   planned against it.
 - Making each app open faster by translating memory access another way: months of work for
-  a gain estimated at 10 to 20%, an estimate and not a measurement. Not decided, and not a
-  0.5.x version.
+  a gain that is not measured. Not decided, and not a 0.5.x version. Looked into on
+  2026-12-12 by reading the source of Stambha (GPL-2.0, built on Stela), which runs ARM macOS
+  on x86-64 PCs as a program of its own in ring 0, and which another project runs inside a
+  Windows hardware VM (WHPX):
+  - Stambha's translated code reads and writes guest virtual addresses directly. The guest's
+    page tables are mirrored into x86 page tables on page faults (a 16 KiB guest page as four
+    4 KiB pages), up to 40 sets of tables are kept per address space and permission state, and
+    a switch of address space is a CR3 load, with PCID where the CPU has it. Accesses outside
+    its native ranges and device accesses still go through its engine. All of this needs its
+    own page-fault handler and CR3, which a Windows process does not have. Its README's
+    "about 1.5x faster" compares it with its own earlier version; nothing in it says what
+    the memory path alone is worth.
+  - The same inside a Windows process: reserve address windows, map guest pages into them as
+    views of the RAM section (QEMU's RAM is already a section here), emit direct accesses,
+    and fill on access violations. On the test PC a fault, a 16 KiB mapping and the retry
+    cost about 3.4 microseconds
+    ([benchmarks](benchmarks.md#mapping-a-guest-page-on-a-fault-test-program)). At the 1.2
+    million soft-TLB fills a second counted during launches that would be slower than today,
+    so it only pays if mappings are kept per address space and fills fall to a small part of
+    that. Keeping them is the hard part: permission views for EL0, EL1 and guarded mode,
+    invalidation across CPUs, write protection of code pages. An estimate, not a
+    measurement: 2 to 4 weeks to measure the costs properly, 6 to 10 weeks for EL0 data
+    accesses only, 6 to 12 months or more for all of it.
+  - QEMU's translated code inside a hardware VM, as Stambha runs: a different way to execute,
+    with QEMU's helpers and state moved into the VM and the devices reached over a protocol.
+    Estimated at a year or more. Not considered further.
+  - The upper bound is lower than the 10 to 20% guessed earlier: address translation is 6%
+    of the CPU time in the 0.5.31 profile of a tap launch (11% was the 0.4.1 figure).
+  - If this is taken up, the first step is to count, in the present emulator, how many fills
+    would be left with mappings kept per address space. Going on would need a repeatable
+    gain of about 10% in the time to open an app.
 
 - [ ] A games table. Fifteen to twenty unencrypted game `.ipa` files (2D, casual, older 3D, small
       Unity games) through `tools/try-app.py`: installs, draws, frame rate, guest CPUs used, touch,
@@ -854,8 +883,9 @@ What the measurements of that day leave for the next versions:
       entries, which halved the TLB fills. What is left is a different way to translate
       memory access, which is months of work, or a start from a saved state (below), which
       would at least skip the busy first minutes. Nothing here is decided.
-- [ ] What playing needs beside speed: a game controller (the code is in, never tried), full
-      screen, key-mapping presets, sound delay, even frame times.
+- [ ] What playing needs beside speed: a game controller (the code is in, never tried),
+      key-mapping presets, sound delay, even frame times. Full screen was written on
+      2026-12-12 and taken out again the same day, unreleased: not needed.
 - Set aside on 2026-12-12 as not needed, kept here for what was found. A start in seconds: save the phone's state when the window is closed and go on from it at
       the next start, in place of a cold start of 90 to 120 seconds. Another project that runs
       iOS in QEMU on Windows describes this for its systems. First find out whether the state of
