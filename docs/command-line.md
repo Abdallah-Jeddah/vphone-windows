@@ -201,12 +201,23 @@ $env:VPHONE_VK_WITHHOLD = 'DynamicRenderingLocalRead,AttachmentFeedbackLoopLayou
 ```
 
 From 0.5.17, AMD's Radeon RX 9000 cards have a list of their own when the variable
-is not set: they are made without `DynamicRenderingLocalRead`, and the log says so
-(`the default for an AMD Radeon RX 9000 card`). Reports with AMD's driver 26.11.2 (issue 12,
-2026-12-11): an RX 9060 XT and an RX 9070 reached the Home Screen and crashed soon after with that
-feature; both stayed up and opened apps without it (the RX 9070 still stopped on some starts). The
-noise in the picture is the same with and without it. An RX 6700 XT drew a black picture
-without it, so older cards keep it. Setting the variable replaces the list; this keeps everything:
+is not set, and the log says so
+(`the default for an AMD Radeon RX 9000 card`).
+
+The list holds `DynamicRenderingLocalRead` since 0.5.17. Reports with AMD's driver 26.11.2 (issue
+12, 2026-12-11): an RX 9060 XT and an RX 9070 reached the Home Screen and crashed soon after with
+that feature; both stayed up and opened apps without it (the RX 9070 still stopped on some starts).
+The noise in the picture is the same with and without it. An RX 6700 XT drew a black picture
+without it, so older cards keep it.
+
+From 0.5.34 the list also holds `ShaderMaximalReconvergence` and `ShaderQuadControl`, with the two
+extensions that carry them. The same driver's shader compiler read address 0 while making a
+graphics pipeline for iOS's glass-blur fragment shader on an RX 9070, and while making a compute
+pipeline for its blur kernel on an RX 9070 XT, both at the same place in `amdvlk64.dll`. Those two
+shaders share `SPV_KHR_maximal_reconvergence` and little else does; quad control requires it, so it
+goes with it. On 2026-12-12 a reporter with an RX 9070 set the five names by hand and reached the
+Home Screen, where 0.5.31 had crashed. Which of the three the driver mishandles is **not known**,
+and no card of that family is here to narrow it down. Setting the variable replaces the list; this keeps everything:
 
 ```powershell
 $env:VPHONE_VK_WITHHOLD = 'none'

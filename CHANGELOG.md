@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- AMD's Radeon RX 9000 cards are now made without `ShaderMaximalReconvergence` and
+  `ShaderQuadControl` as well, and without the two extensions that carry them, unless
+  `VPHONE_VK_WITHHOLD` says otherwise. In
+  [issue 12](https://github.com/atomsprout/vphone-windows/issues/12) that driver's shader compiler
+  read address 0 while making a graphics pipeline for iOS's glass-blur fragment shader on an
+  RX 9070, and while making a compute pipeline for its blur kernel on an RX 9070 XT, both at the
+  same place in `amdvlk64.dll`. The two shaders share `SPV_KHR_maximal_reconvergence`, which little
+  else uses. On 2026-12-12 a reporter with an RX 9070 set those names by hand and reached iOS's
+  Home Screen, where 0.5.31 had crashed. **Not known**: which of the three the driver mishandles,
+  and whether it holds for longer use or for the other cards in the family; no card of that family
+  is here. On the NVIDIA test PC nothing changes: the list is only for device IDs 0x75xx.
+
 ## 0.5.33 — 2026-12-12
 
 ### Added
