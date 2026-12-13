@@ -250,8 +250,8 @@ The release and the vphone-cli checkout must be the same version.
 firmware's disk images, built for the running kernel:
 
 ```sh
-git clone https://github.com/linux-apfs/linux-apfs-rw.git .build/linux-apfs-rw
-git -C .build/linux-apfs-rw checkout 03187127cd2e62cf78321cdb942eb3a7b17981f9
+git clone https://github.com/atomsprout/linux-apfs-rw.git .build/linux-apfs-rw
+git -C .build/linux-apfs-rw checkout 85d47e81cc08b9b434687935dd51c51b1609901b
 git -C .build/linux-apfs-rw apply ../../patches/linux-apfs-rw-ios27.patch   # iOS 27 volumes
 make -C .build/linux-apfs-rw          # -> .build/linux-apfs-rw/apfs.ko, loaded when needed
 ```

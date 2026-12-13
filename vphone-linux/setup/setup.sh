@@ -260,6 +260,8 @@ build_apfs() {
     git clone https://github.com/atomsprout/linux-apfs-rw.git "$dir"
   fi
   if [ "$(git -C "$dir" rev-parse HEAD)" != "$APFS_RW_COMMIT" ] || git -C "$dir" diff --quiet; then
+    # A clone made before the pin moved does not have the commit yet.
+    git -C "$dir" cat-file -e "$APFS_RW_COMMIT^{commit}" 2>/dev/null || git -C "$dir" fetch -q origin
     git -C "$dir" checkout -q -f "$APFS_RW_COMMIT"
     git -C "$dir" apply "$VSETUP_SRC/patches/linux-apfs-rw-ios27.patch"
   fi

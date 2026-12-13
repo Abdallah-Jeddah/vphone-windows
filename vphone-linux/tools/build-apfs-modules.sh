@@ -10,9 +10,12 @@ for release in "$@"; do
   [[ $release =~ ^[0-9][a-zA-Z0-9._+-]*$ ]] || { echo "invalid release: $release" >&2; exit 1; }
   tree=$(WSL_KERNEL_RELEASE="$release" "$ROOT/tools/wsl-kernel-tree.sh")
   dir="$ROOT/.build/linux-apfs-rw-$release"
-  if [ ! -e "$dir" ]; then
-    git clone https://github.com/atomsprout/linux-apfs-rw.git "$dir"
-    git -C "$dir" checkout --detach "$APFS_RW_COMMIT"
+  [ -e "$dir" ] || git clone https://github.com/atomsprout/linux-apfs-rw.git "$dir"
+  if [ "$(git -C "$dir" rev-parse HEAD)" != "$APFS_RW_COMMIT" ]; then
+    # A new folder, or one left at an older pin: fetch if needed, then start clean from the pin.
+    git -C "$dir" cat-file -e "$APFS_RW_COMMIT^{commit}" 2>/dev/null || git -C "$dir" fetch -q origin
+    git -C "$dir" checkout -q -f --detach "$APFS_RW_COMMIT"
+    git -C "$dir" clean -q -fdx
     git -C "$dir" apply "$ROOT/patches/linux-apfs-rw-ios27.patch"
   fi
   [ "$(git -C "$dir" rev-parse HEAD)" = "$APFS_RW_COMMIT" ] || { echo "wrong APFS revision: $dir" >&2; exit 1; }

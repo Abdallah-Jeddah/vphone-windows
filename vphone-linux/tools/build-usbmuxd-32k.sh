@@ -12,9 +12,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=$PWD/.build/usbmuxd-32k
 SRC=$OUT/src
-COMMIT=3ded00c9985a5108cfc7591a309f9a23d57a8cba
+# upstream libimobiledevice/usbmuxd master of 2026-11-25, as our fork's master
+COMMIT=78a75a31a6c016782a7aeb82cc14b331a7adbc83
 mkdir -p "$OUT"
 [ -d "$SRC/.git" ] || git clone -q https://github.com/atomsprout/usbmuxd "$SRC"
+git -C "$SRC" cat-file -e "$COMMIT^{commit}" 2>/dev/null || git -C "$SRC" fetch -q origin
 git -C "$SRC" checkout -q -f "$COMMIT"
 sed -i 's/#define USB_MTU (3 \* 16384)/#define USB_MTU (2 * 16384)/' "$SRC/src/usb.h"
 grep -q '#define USB_MTU (2 \* 16384)' "$SRC/src/usb.h"

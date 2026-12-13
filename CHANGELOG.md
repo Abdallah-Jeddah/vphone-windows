@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The phone maker's usbmuxd moves from a 2025-12-06 commit to upstream's `78a75a3` (2026-11-25).
+  Its fixes include one for a device that leaves while it is being set up, which is what the
+  phone does each time it switches between DFU mode, recovery mode and the restore system over
+  USB/IP; a failed receive now marks the device gone instead of stalling; and notifications are
+  no longer sent for a device that has left. Built and its 32 KiB transfer size checked in WSL.
+- linux-apfs-rw, the APFS driver the maker uses to change iOS's volumes, moves to our fork's new
+  `vphone-windows` branch (`85d47e8`): 21 of upstream's 23 commits since our last pin, among them
+  fixes for files left corrupt after macOS-style tail preallocation, for clones sharing one data
+  stream, for a cached file name that differed from the one on disk, and for missing or existing
+  extended attributes turning the volume read-only, plus checks against malformed images. Left
+  out: upstream's flush of the disk on every transaction, which its author describes as a large
+  slowdown, and the build fix that only that flush needed. The module was built for WSL's
+  6.18.58.1 kernel.
+
 ## 0.5.35 — 2026-12-13
 
 ### Fixed
