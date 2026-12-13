@@ -1,6 +1,6 @@
 """Reach a jailbroken phone's ssh server from this PC.
 
-    python tools/phone-ssh.py [--port 2222] [--key PATH] [--qmp 4455]
+    python tools/phone-ssh.py [--root] [--port 2222] [--key PATH] [--qmp 4455]
 
 Needs a running phone with Phone > Jailbreak > Install Irisin... done and, in Irisin, the
 OwnGoal Bootstrap for vphone package installed (it brings openssh-server). Then:
@@ -9,9 +9,14 @@ OwnGoal Bootstrap for vphone package installed (it brings openssh-server). Then:
    port 22. QEMU's user network keeps this until the emulator stops, so run it after each start.
 2. It makes an ed25519 key for this purpose if there is none (default
    %USERPROFILE%\\.ssh\\vphone_ed25519) and puts its public half into the authorized_keys of the
-   phone's `mobile` user, through the control service. The bootstrap gives `mobile` no password,
-   so a key is the way in.
-3. It prints the ssh command.
+   phone's `mobile` user (with --root, of `root`), through the control service. The bootstrap
+   gives neither a password, so a key is the way in.
+3. It reads the phone's SSH host key through the control service and writes it to
+   %USERPROFILE%\\.ssh\\vphone_known_hosts, so ssh checks it strictly. A new bootstrap makes new
+   host keys; the entry is rewritten each time.
+4. It prints the ssh command.
+
+`root` can run apt; `sudo` as `mobile` asks for a password that does not exist.
 
 Nothing leaves this PC: the forward listens on 127.0.0.1 only.
 """
@@ -56,13 +61,15 @@ def main():
     ap.add_argument('--port', type=int, default=2222, help='port on this PC (127.0.0.1 only)')
     ap.add_argument('--qmp', type=int, default=4455, help="the emulator's QMP port (vphone.ps1 -Qmp)")
     ap.add_argument('--key', default=os.path.join(os.path.expanduser('~'), '.ssh', 'vphone_ed25519'))
+    ap.add_argument('--root', action='store_true', help='log in as root instead of mobile')
     a = ap.parse_args()
 
     found = vphoned.rpc('bootstrap.inspect', {})
     roots = found.get('roots') or []
     if not found.get('installed') or not roots:
         sys.exit('No jailbreak on this phone: use Phone > Jailbreak > Install Irisin... first.')
-    home = roots[0] + '/var/mobile'
+    user, owner = ('root', '0:0') if a.root else ('mobile', '501:501')
+    home = roots[0] + '/var/' + user
 
     q = Qmp(a.qmp)
     net = re.search(r'#net\d+', q.hmp('info network'))
@@ -93,11 +100,30 @@ def main():
         vphoned.rpc('files.mkdir', {'path': d})
         vphoned.rpc('files.write', {'path': keys, 'content': (have.rstrip('\n') + '\n' if have.strip() else '') + pub + '\n'})
     for p, mode in ((d, '700'), (keys, '600')):
-        vphoned.rpc('files.chown', {'path': p, 'owner': '501:501'})
+        vphoned.rpc('files.chown', {'path': p, 'owner': owner})
         vphoned.rpc('files.chmod', {'path': p, 'mode': mode})
     print('the key is in the phone\'s %s' % keys)
+
+    host_key = ''
+    for kind in ('ed25519', 'ecdsa', 'rsa'):
+        try:
+            host_key = vphoned.rpc('files.read', {'path': roots[0] + '/etc/ssh/ssh_host_%s_key.pub' % kind}).get('content', '').strip()
+        except (RuntimeError, SystemExit):
+            pass
+        if host_key:
+            break
+    if not host_key:
+        sys.exit("The phone's SSH host key was not found: is OwnGoal Bootstrap for vphone installed in Irisin?")
+    alias = 'vphone-port%d' % a.port
+    known = os.path.join(os.path.dirname(a.key), 'vphone_known_hosts')
+    lines = []
+    if os.path.exists(known):
+        lines = [l for l in open(known).read().splitlines() if l and not l.startswith(alias + ' ')]
+    lines.append('%s %s' % (alias, ' '.join(host_key.split()[:2])))
+    open(known, 'w').write('\n'.join(lines) + '\n')
+    print("the phone's host key is in %s" % known)
     print()
-    print('ssh -i "%s" -p %d mobile@127.0.0.1' % (a.key, a.port))
+    print('ssh -i "%s" -p %d -o HostKeyAlias=%s -o "UserKnownHostsFile=%s" %s@127.0.0.1' % (a.key, a.port, alias, known, user))
 
 
 if __name__ == '__main__':

@@ -375,7 +375,21 @@ function Enable-VphoneSsh([string]$Alias) {
         [void](Invoke-Vphoned 'files.chown' @{ path = $x[0]; owner = '501:501' })
         [void](Invoke-Vphoned 'files.chmod' @{ path = $x[0]; mode = $x[1] })
     }
-    @{ ssh = $ssh.Source; key = $key; sshPort = $sshPort; alias = $Alias }
+    # The phone's host key, read through vphoned rather than trusted on first sight: a new
+    # bootstrap makes new host keys, and the entry is rewritten to match each time.
+    $hostKey = ''
+    foreach ($kind in 'ed25519', 'ecdsa', 'rsa') {
+        try { $hostKey = ([string](Invoke-Vphoned 'files.read' @{ path = $roots[0] + "/etc/ssh/ssh_host_${kind}_key.pub" }).content).Trim() } catch { }
+        if ($hostKey) { break }
+    }
+    if (-not $hostKey) { throw "the phone's SSH host key was not found" }
+    $known = Join-Path $dir 'vphone_known_hosts'
+    $lines = @()
+    if (Test-Path -LiteralPath $known) { $lines = @(Get-Content -LiteralPath $known | Where-Object { $_ -and -not $_.StartsWith("$Alias ") }) }
+    $parts = $hostKey -split '\s+'
+    $lines += "$Alias $($parts[0]) $($parts[1])"
+    [IO.File]::WriteAllLines($known, [string[]]$lines)
+    @{ ssh = $ssh.Source; key = $key; sshPort = $sshPort; alias = $Alias; known = $known }
 }
 
 function Sync-VphoneClock {
@@ -948,13 +962,13 @@ public struct RECT { public int L, T, R, B; }
         if ($answer -eq 'Yes') { & $jailbreakGo $jailbreakRemove 'Jailbreak removed' @() }
     }.GetNewClosure())
     [void]$mJailbreak.DropDownItems.Add($i)
-    # Opens a window with ssh in it; see Enable-VphoneSsh. The host key is kept under a name for
+    # Opens a window with ssh in it; see Enable-VphoneSsh. The host key is checked under a name for
     # this phone's folder, so phones that take the same port on another day do not clash.
     $sshAlias = 'vphone-' + $(if ($VM) { (Split-Path -Leaf $VM) -replace '[^A-Za-z0-9._-]', '_' } else { 'phone' })
     $sshOpen = {
         param($alias)
         $r = Enable-VphoneSsh $alias
-        Start-Process -FilePath $r.ssh -ArgumentList @('-i', ('"' + $r.key + '"'), '-p', $r.sshPort, '-o', "HostKeyAlias=$($r.alias)", '-o', 'StrictHostKeyChecking=accept-new', 'mobile@127.0.0.1')
+        Start-Process -FilePath $r.ssh -ArgumentList @('-i', ('"' + $r.key + '"'), '-p', $r.sshPort, '-o', "HostKeyAlias=$($r.alias)", '-o', ('"UserKnownHostsFile=' + $r.known + '"'), '-o', 'StrictHostKeyChecking=yes', 'mobile@127.0.0.1')
         "SSH: mobile@127.0.0.1 port $($r.sshPort), with the key $($r.key)"
     }
     $i = New-Object Windows.Forms.ToolStripMenuItem; $i.Text = 'Open &SSH'
