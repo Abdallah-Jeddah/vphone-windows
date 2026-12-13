@@ -17,6 +17,10 @@
   out: upstream's flush of the disk on every transaction, which its author describes as a large
   slowdown, and the build fix that only that flush needed. The module was built for WSL's
   6.18.58.1 kernel.
+- The maker can prepare the firmware again after a patch step that did not finish. It kept the
+  unfinished trees beside the new one, and `fw prepare` refuses to start while any folder there has
+  "Restore" in its name, so the run stopped with "A restore tree already exists". They are now
+  kept in the phone's `.incomplete-trees` folder.
 - Two fixes from vphone-cli after 2.17.1, ported into the maker by hand. Apps whose code is in
   Apple's trust cache and in ours keep Apple's flags, which development-signed apps need to launch
   (upstream `f086cada`). iOS 27 saves app snapshots, such as the cards of the app switcher, in an

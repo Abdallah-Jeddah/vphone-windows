@@ -376,11 +376,13 @@ do_prepare() {
   [ "$DRY" = 1 ] || [ -d "$gpu_bundle" ] || die "GPU driver bundle not found. Re-run ./setup/create-vm.sh (its gpu-driver step extracts it), or
      • copy one to $VSETUP_RELEASE/AppleParavirtGPUMetalIOGPUFamily.bundle,
      • or set GPU_DRIVER_BUNDLE=/path/to/AppleParavirtGPUMetalIOGPUFamily.bundle"
-  # Keep partial work for inspection before preparing a fresh tree from the IPSWs.
+  # Keep partial work for inspection before preparing a fresh tree from the IPSWs. Not beside the
+  # new one: fw prepare refuses to start while any folder in the VM's has "Restore" in its name.
   local tree backup
   for tree in "$VM"/*_Restore "$VM/FirmwareOriginals"; do
     [ -e "$tree" ] || continue
-    backup=$tree.incomplete-$(date -u +%Y%m%dT%H%M%S%N)-$$
+    dry mkdir -p "$VM/.incomplete-trees"
+    backup=$VM/.incomplete-trees/$(basename "$tree")-$(date -u +%Y%m%dT%H%M%S%N)-$$
     while [ -e "$backup" ]; do backup=$backup-1; done
     log "  preserving the unfinished $(basename "$tree") at $backup"
     dry mv -- "$tree" "$backup"
