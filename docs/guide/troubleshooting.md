@@ -200,7 +200,14 @@ The first minutes after boot are slower because of iOS background activity. The 
 
 ## An app installs but does not work
 
-Only unencrypted `.ipa` files work. OpenGL ES apps failed in testing; the two SDL2 black screens may share that cause, but this is unconfirmed. Consult [Compatibility](../compatibility.md) before assuming an installation problem.
+Only unencrypted `.ipa` files work. From 0.5.32 tested OpenGL ES apps draw, with limits and Phira defects recorded in [Compatibility](../compatibility.md#why-opengl-es-fails). Consult that page before assuming an installation problem.
+
+## An OpenGL ES app stays black or ends at once
+
+On a phone made before 0.5.32, while it is running, choose **Phone > Turn on OpenGL ES...**
+and answer Yes. Shut the phone down and start it again. New phones made with the 0.5.32
+archive need no action. See [Compatibility](../compatibility.md#why-opengl-es-fails) for
+what was checked and what remains open.
 
 ## The maker cannot create vphone-make
 

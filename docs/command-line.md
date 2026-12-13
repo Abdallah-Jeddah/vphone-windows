@@ -276,6 +276,16 @@ or published. Second-PC use remains unverified.
 .\vphone-ctl.ps1 -Install APP.ipa -Launch BUNDLE_ID
 ```
 
+With the phone running, this turns on OpenGL ES for a phone made before 0.5.32:
+
+```powershell
+.\vphone-ctl.ps1 -OpenGLES
+```
+
+Shut the phone down and start it again afterward. It keeps the original kernel on the phone
+as `kernelcache.before-opengles`; there is no undo menu. A second run reports that it is
+already on. See [Compatibility](compatibility.md#why-opengl-es-fails) for verification and limits.
+
 ## vphoned.py
 
 ```powershell

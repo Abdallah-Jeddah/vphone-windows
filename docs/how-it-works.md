@@ -55,9 +55,15 @@ This explains the GPU requirement: Vulkan support alone does not establish that 
 
 Windows support in the graphics forks includes shared-memory views, the Win32 Vulkan surface, threads and clocks. QEMU statically links reims-vgpu, which includes metal2vulkan. See [Licensing](LICENSING.md) for the resulting source-provision obligations.
 
+OpenGL ES in iOS uses Apple's Metal renderer, AppleMetalGLRenderer. iOS finds it through
+`IOGLESBundleName` on the graphics driver's entry. From there it follows the same Metal
+path, with shaders in a different dialect; metal2vulkan takes these from 0.5.32. Phones made
+before 0.5.32 need **Phone > Turn on OpenGL ES...**, then a shutdown and a new start. See
+[Compatibility](compatibility.md#why-opengl-es-fails).
+
 ### Graphics compatibility and cost
 
-The two tested Metal apps drew correctly as far as tested. RetroArch used MoltenVK, which translates its Vulkan work to Metal inside the guest. It still reaches this same host graphics path. OpenGL ES, another graphics API used by older apps, failed in testing. The two SDL2 black screens likely share that cause, but this remains unconfirmed. See [Compatibility](compatibility.md).
+The two tested Metal apps drew correctly as far as tested. RetroArch used MoltenVK, which translates its Vulkan work to Metal inside the guest. It still reaches this same host graphics path. From 0.5.32 tested OpenGL ES apps draw too: ClassiCube reaches a generated world, while most other checks stopped at first screens. Phira still has text and sliding-panel defects. This pass used only an NVIDIA GPU and iPhone 16 with iOS 27.0.1. See [Compatibility](compatibility.md).
 
 The graphics profile does not show graphics as the launch bottleneck. Shader compilation still has a startup cost: the [roadmap](ROADMAP.md) records first-use compilation of 12–113 ms per shader and proposes keeping shaders and pipelines on disk. Persistent caches are planned work, not a current feature.
 

@@ -8,9 +8,15 @@ version 0.3.0, with later results marked). Every app here is an open-source proj
 installed and opened with [`tools/try-app.py`](https://github.com/atomsprout/vphone-windows/blob/main/tools/try-app.py); crashes were read with
 [`tools/crash-summary.py`](https://github.com/atomsprout/vphone-windows/blob/main/tools/crash-summary.py).
 
-"Draws" means the app put its own picture on the screen. Only osu! was played:
-most need game files that are not part of the app, and the aim was to find what stops an app
-first.
+"Draws" means the app put its own picture on the screen. osu!'s tutorial was finished;
+DevilutionX's character was walked through the town and ClassiCube's generated world was
+opened. Most apps need game files that are not part of the app; testing usually stopped at
+the first screen.
+
+The 0.5.32 results below were checked on 2026-12-12 with the emulator build in 0.5.32:
+Intel Core i9-14900F, NVIDIA RTX 4080 SUPER, 32 GB, Windows 11; a throw-away iPhone 16,
+iOS 27.0.1, with the renderer key added. Each app was watched for 30 seconds to a few
+minutes. No AMD or Intel GPU, iPad, iPhone Duo or other iOS version was tried in this pass.
 
 | App | Version | Graphics it uses | Installs | Starts | Draws | What happens |
 |---|---|---|---|---|---|---|
@@ -19,31 +25,33 @@ first.
 | [Dolphin](https://github.com/OatmealDome/dolphin-ios) | 5.0.0b6 | UIKit for menus | yes | yes | yes | First-run screens appear. No game was run (it needs game files, and it needs JIT). |
 | [Mini vMac](https://github.com/zydeco/minivmac4ios) | 2.6 | UIKit | yes | yes | yes | Asks for a Mac ROM file, as expected. |
 | [iSH](https://github.com/ish-app/ish) | 1.3.3 | UIKit | yes | yes | yes | The Linux shell works. Not a game; kept as the baseline. |
-| [iDOS](https://github.com/litchie/dospad) | 2.1 | OpenGL ES | yes | yes | partly | The on-screen gamepad appears; the DOS screen stays empty. |
+| [iDOS](https://github.com/litchie/dospad) | 2.1 | OpenGL ES 1 | yes | yes | yes, from 0.5.32 | Before 0.5.32 the gamepad appeared but the DOS screen stayed empty. From 0.5.32 the `C:\>` prompt and cursor draw above the on-screen gamepad and bar. Nothing was typed or run. |
 | [DevilutionX](https://github.com/diasurgical/DevilutionX) | 1.5.5 | SDL2 on Metal | yes | yes | yes, from 0.5.23 | From 0.5.23 it draws: without a data file its "Data File Error" box, with the shareware `spawn.mpq` in its Documents folder the main menu. Later the same day, with the installed 0.5.23 on the test PC's iPhone 16: taps sent through the control service went through the menus (Single Player, class, name, difficulty) into a new game; the town, the character and the touch controls are drawn, and the host counted 55 to 64 frames a second in the town over 25 s, with one second at 39. Holding the on-screen stick for 3 s walked the character across the town. Nothing further was played: no fight, no sound check. Up to 0.5.22 the screen stayed black: the host refused SDL2's own shader, see below. |
-| [VCMI](https://github.com/vcmi/vcmi) | 1.7.5 | Qt on OpenGL ES for its launcher, SDL2 for the game | yes | yes | no | Black screen. Its log says `composeAndFlush: makeCurrent() failed` (2026-12-11, 0.5.23): the launcher's OpenGL ES context cannot be used. |
-| [PPSSPP](https://github.com/hrydgard/ppsspp) | 1.20.4 | OpenGL ES first; Vulkan through MoltenVK (so Metal) after a failed start | yes | yes, after one setting | its menu only | Its first start aborts with `Failed to create EAGLContext` (the phone's log, 2026-12-11, 0.5.23). PPSSPP then tries Vulkan by itself: the next start shows its main menu (Recent, Games, Homebrew & Demos), with no refused pipeline on the host. The start after a good one aborts again, so in four starts one after the other the result was abort, menu, abort, menu. Choosing Vulkan by hand ends that: in PPSSPP open the settings (the gear at the top), **Graphics**, **Backend**, **Vulkan**; after that, three starts one after the other all showed the menu. So: start it, let it close, start it again, then set the backend. No game was run. Whether 0.5.22 and earlier behaved the same is not known: they were started once per check. |
-| [Delta](https://github.com/rileytestut/Delta) | 1.6 | OpenGL ES | yes | no | no | Traps in `GameView.init` while its first view loads. |
+| [VCMI](https://github.com/vcmi/vcmi) | 1.7.5 | Qt on OpenGL ES for its launcher, SDL2 for the game | yes | yes | yes, from 0.5.32 | In 0.5.31: black; its log said `makeCurrent() failed` (also seen on 2026-12-11 with 0.5.23). From 0.5.32 the Qt launcher draws its language page correctly. Nothing beyond this first screen was tried; the game needs data files. |
+| [PPSSPP](https://github.com/hrydgard/ppsspp) | 1.20.4 | OpenGL ES by default; Vulkan through MoltenVK also offered | yes | yes, from 0.5.32 | its menu only | Through 0.5.31 the first OpenGL ES start aborted; the menu worked after switching to Vulkan. In the 0.5.23 check starts alternated between abort and menu until Graphics > Backend > Vulkan was chosen; three starts then showed the menu. From 0.5.32 it starts on OpenGL ES without any setting and draws its full main menu correctly. No game was run. |
+| [Delta](https://github.com/rileytestut/Delta) | 1.6 | OpenGL ES | yes | yes, from 0.5.32 | yes, from 0.5.32 | Before 0.5.32 it trapped in `GameView.init`. From 0.5.32 it stays open and shows Games / No Games. No game was run. |
 
 ## Seven more games on 0.5.31
 
 2026-12-12, installed version 0.5.31, the iPhone 16 on iOS 27.0.1, eight guest CPUs, same PC.
+Later 0.5.32 results in the table use the conditions stated above.
 Each `.ipa` is the project's own unencrypted release. Each was installed and opened with
 `tools/try-app.py` and left for 60 seconds without a touch; pictures were taken 10 and 30
 seconds after the start (the picture at the end showed a dark screen for most, because the
 phone had dimmed). No game was played, nothing was downloaded inside an app, and no game
-data was added. Which graphics interface each uses was not looked at. No crash line was
+data was added. Which graphics interface each uses was not looked at in that pass; later checks identified
+OpenGL ES in ClassiCube and Phira. No crash line was
 logged for any of them.
 
 | App | Version | Made for | Installs | Starts | Draws | What happens |
 |---|---|---|---|---|---|---|
 | [OpenTTDPad](https://github.com/chrissotraidis/OpenTTDPad) | 0.2.1 | iPad only | yes, 5 s | yes | yes | Its title screen with the moving map behind it and its first question, in landscape, at 55 frames/s, using 1.8 guest CPUs. The free graphics come with the app. |
 | [ETPad](https://github.com/chrissotraidis/etpad) | 0.1.1 | iPhone and iPad | yes, 21 s | yes | yes | Its start screen, in landscape, at about 100 frames/s. It offers to download the free game data; not done. |
-| [ClassiCube](https://www.classicube.net/) | 1.3.9 | iPhone and iPad | yes, 2 s | yes | yes | Asks whether to download 19.57 MB of resources, in landscape; not answered. |
+| [ClassiCube](https://www.classicube.net/) | 1.3.9 | iPhone and iPad | yes, 2 s | yes | yes | In 0.5.31: a question about downloading 19.57 MB of resources, then Choose mode; taps did nothing, also on a patched phone with the old build. From 0.5.32 its launcher draws the title, Username/Password fields, Sign in, Direct connect, Singleplayer and Options. Singleplayer opens a generated world with terrain, sky, clouds, flowers and on-screen controls; its counter and the host both show 115 to 120 frames/s. Dragging turns the view. Standing in the world, guest CPU: ClassiCube 33% of one core, backboardd 45%. Building, multiplayer, sound and longer than a few minutes were not tried. |
 | [CaesarPad](https://github.com/chrissotraidis/caesarpad) | 0.1.1 | iPhone and iPad | yes, 24 s | yes | yes | Asks for the folder with the Caesar III data, as expected. |
 | [RAtouch](https://github.com/chrissotraidis/ratouch) | 0.1.3 | iPhone and iPad | yes, 2 s | yes | yes | Asks for the Red Alert data files, as expected. |
 | [VaultPad](https://github.com/chrissotraidis/vaultpad) | 0.1.1 | iPad only | yes, 2 s | yes | yes | Asks for the Fallout 2 folder, as expected. |
-| [Phira](https://github.com/TeamFlos/phira) | 0.6.7 | iPhone and iPad | yes, 6 s | yes | no | Black at 10 and 30 seconds; the process stays alive and uses almost no CPU. It draws with OpenGL ES; see [Why OpenGL ES fails](#why-opengl-es-fails). |
+| [Phira](https://github.com/TeamFlos/phira) | 0.6.7 | iPhone and iPad | yes, 6 s | yes | yes, with defects from 0.5.32 | In 0.5.31: black at 10 and 30 seconds, process alive with almost no CPU use. From 0.5.32 its OpenGL ES home screen draws character art, panels and icons at 30 frames/s behind the update box and 64 to 89 after. Touch dismissed the box and opened login. Some letters are missing or wrong (Play shows as lay; small text shows as blocks), and the login panel leaves trails while sliding. Cause not found. Play was not tried. See [Why OpenGL ES fails](#why-opengl-es-fails). |
 
 The two apps made for the iPad only installed and opened on the iPhone.
 
@@ -51,9 +59,6 @@ Later the same day the two downloads the apps offer were made from inside the ap
 taps sent through the control service (the PC's screen was locked, so nobody watched the
 window):
 
-- ClassiCube downloaded its 19.57 MB of resources and showed its "Choose mode" screen, this
-  time upright with its buttons cut off at the left edge. Taps on those buttons did nothing.
-  Whether that is the app's layout on a phone, the taps, or the picture is not known.
 - ETPad downloaded the free game data and showed "Original game data verified", then its
   list of practice maps. After a practice round was asked for, the window received about 30
   frames/s for a minute while pictures taken through the control service were black; after
@@ -93,13 +98,14 @@ watched for 50 seconds through three pictures; nothing was touched and no game w
 | Dolphin | yes, 19 s | yes | Its first-run question about analytics, in the iPad's layout |
 | Mini vMac | yes | yes | Asks for a Mac ROM file, as expected |
 | iSH | yes | yes | Its screen and bar; whether the shell answers was not looked at |
-| iDOS | yes | yes | Its keyboard and frame; the DOS screen stays empty, as on the iPhone |
-| DevilutionX | yes | yes | Black, as on the iPhone. With the installed 0.5.23 (same day, later): its "Data File Error" box, upright in the middle of the screen; 0 refused pipelines. With the shareware `spawn.mpq` in its Documents folder: the main menu, in the middle of the upright screen with black around it; taps went through the menus into a new game, and the town is drawn in a band across the middle of the upright screen. The game's touch buttons are small there and lie over its own panel buttons. Walking was not tried on the iPad |
-| VCMI | yes | yes | Black, as on the iPhone |
-| PPSSPP | yes | no | Back at the Home Screen: it ended, as on the iPhone |
-| Delta | yes | no | Ended after 5 seconds, as on the iPhone |
+| iDOS | yes | yes | Its keyboard and frame; the DOS screen stays empty, as on the iPhone (with the version of that day) |
+| DevilutionX | yes | yes | Black, as on the iPhone (with the version of that day). With the installed 0.5.23 (same day, later): its "Data File Error" box, upright in the middle of the screen; 0 refused pipelines. With the shareware `spawn.mpq` in its Documents folder: the main menu, in the middle of the upright screen with black around it; taps went through the menus into a new game, and the town is drawn in a band across the middle of the upright screen. The game's touch buttons are small there and lie over its own panel buttons. Walking was not tried on the iPad |
+| VCMI | yes | yes | Black, as on the iPhone (with the version of that day) |
+| PPSSPP | yes | no | Back at the Home Screen: it ended, as on the iPhone (with the version of that day) |
+| Delta | yes | no | Ended after 5 seconds, as on the iPhone (with the version of that day) |
 
-So the iPad mini gives the same result as the iPhone 16 for each app, as far as 50 seconds show.
+So the iPad mini gave the same result as the iPhone 16 (with the version of that day) for
+each app, as far as 50 seconds showed. These tables were not re-run for 0.5.32.
 
 ### The iPad's own apps, and the same ten again
 
@@ -131,22 +137,13 @@ anything.
 
 ## What stops them
 
-1. **OpenGL ES does not work.** Every app that draws with OpenGL ES fails: one crashes where it
-   creates its OpenGL view (Delta), one shows an empty picture (iDOS), one stays black and logs
-   that its context cannot be made current (VCMI's launcher). Apps that draw with Metal work,
-   including Vulkan-on-Metal (RetroArch). Apple's OpenGL ES sits on a GPU driver the virtual
-   phone does not have; the phone does carry `AppleMetalGLRenderer.bundle`, which draws OpenGL
-   ES through Metal on real devices. Why it is not used was found on 2026-12-12; see
-   [Why OpenGL ES fails](#why-opengl-es-fails) below. Three of
-   ten stay unusable for this reason. PPSSPP fails the same way on its first start (it cannot
-   create its OpenGL ES context) but falls back to Vulkan on the next one and then shows its
-   menu. Up to 0.5.22 this page counted five here: DevilutionX was put here by mistake.
-   DevilutionX was not one of them. It draws with SDL2's Metal renderer, whose shaders were
-   built for iOS 9. iOS brings such a shader up to today's form before the graphics device gets
-   it and marks its texture call with a value the host did not know, so the host refused the
-   pipeline and nothing was drawn. 0.5.23 takes that value, and DevilutionX draws. Any SDL2 app
-   that uses that renderer was stopped by the same thing; only this one was tried. VCMI stays
-   black with no refusal in the host's log, so its cause is another one and still unknown.
+1. **OpenGL ES is fixed in 0.5.32.** The maker's renderer key, the renderer's depth texture
+   and its shaders are now handled; phones made before 0.5.32 need the menu item below once.
+   ClassiCube reaches a generated world; the other checks mostly reached first screens.
+   Phira's missing or wrong letters and sliding-panel trails remain open. AMD and Intel GPUs
+   were not tried. See [Why OpenGL ES fails](#why-opengl-es-fails).
+   DevilutionX had a separate fault: SDL2's Metal renderer supplied an iOS 9 shader with a
+   texture-call value the host refused. 0.5.23 takes that value, and DevilutionX draws.
 2. **The launch watchdog.** iOS kills an app that takes too long to show its first screen.
    Emulated, big apps do: RetroArch was killed after 19.5 s, and osu! on a second launch after
    5.2 s. Setting `FBLaunchWatchdogScale` to 10 for SpringBoard gives them ten times as long,
@@ -162,38 +159,47 @@ Installing was never the problem: all ten installed, in 2 to 46 seconds (46 for 
 
 ## Why OpenGL ES fails
 
-Looked into on 2026-12-12 with Phira 0.6.7 on the test PC (iPhone 16, iOS 27.0.1, version
-0.5.31 and a test build). Three things stand in the way, one after the other. Nothing here is
-fixed in a release yet.
+Three causes were found on 2026-12-12. Release 0.5.32 fixes all three:
 
-1. **The phone names no OpenGL ES renderer.** iOS finds its OpenGL ES renderer through the
-   `IOGLESBundleName` property of the graphics device's entry in the device registry. The
-   phone-making tools have a kernel patch that adds it (`kernel-cfw-paravirt_gles_renderer`),
-   and the phone folder's `PatchReceipt.plist` lists it as applied, but the key is in neither
-   the kernel file in the phone folder nor the running phone's registry, in all seven phone
-   folders checked. Without it `-[EAGLContext initWithAPI:]` returns nil for OpenGL ES 1, 2
-   and 3 (tried inside the phone through the control service's script method). The patch's
-   byte changes, done by hand on the same kernel, succeed; the tools' last check of their own
-   result is the step that fails on Linux, the caller does not look at the result, and the
-   receipt is written from the list of chosen patches. With the key added by hand to the
-   installed kernel of a throw-away phone, the phone starts, the registry shows
-   `IOGLESBundleName = AppleMetalGLRenderer`, and contexts are made for all three versions.
-2. **A texture kind the host does not build.** With contexts made, Phira started to draw and
-   ended after 5 seconds in `GLDContextRec::flushContextInternal` (an abort). The host had
-   refused a depth texture (`Depth32Float`, read as red, red, red, one) that may also be
-   rendered to: metal2vulkan answers "not implemented" for a swizzled texture with writes.
-3. **Shaders the host does not read.** With that texture built in a test build, the host
-   refused Phira's render pipelines: first for a mark the phone's compiler plug-in leaves on
-   an OpenGL ES shader it has rewritten (`vphone.gles.depth_clip_zero_to_one`), and with that
-   mark passed over, for the shader's language, which is stated as OpenGL ES where the host
-   takes only Metal. The work stopped here. What follows the language check is not known.
+1. **The phone named no OpenGL ES renderer.** iOS finds it through `IOGLESBundleName` on
+   the graphics driver's registry entry. The maker's kernel patch adds
+   `IOGLESBundleName = AppleMetalGLRenderer`, but its last check parsed the property list
+   with Foundation, which fails on Linux. The patch was silently dropped while
+   `PatchReceipt.plist` still listed it. Every phone made up to 0.5.31 lacks the renderer
+   key. The rebuilt WSL tools archive compares bytes instead. In WSL on an iPhone 16
+   folder made with 0.5.30 (iOS 27.0.1), the firmware-patch step reports 255 patches instead
+   of 254; the kernel matches byte for byte the hand-changed kernel that starts and gives
+   apps OpenGL ES contexts. Making a new phone from start to finish with this archive is
+   not verified.
+2. **The host refused the renderer's depth texture.** It is read through a channel mapping
+   and also rendered to. metal2vulkan now accepts it when every stored channel maps to itself.
+3. **The host did not read the renderer's shaders.** metal2vulkan now takes Apple's
+   `OpenGL ES GLSL` shaders for ES 2/3 and `OpenGL ES Program` for ES 1 fixed function,
+   along with their compile options, maths functions, fragment discard and interpolation
+   marks on vertex outputs. OpenGL ES then follows the same Metal-to-Vulkan path.
 
-The same day ClassiCube, which also links OpenGL ES, was tried on the throw-away phone: it
-showed its "Choose mode" screen as before and taps did nothing, so its trouble is not, or not
-only, the missing renderer.
+New phones made with the 0.5.32 archive need no action. For a phone made before 0.5.32,
+start it and choose **Phone > Turn on OpenGL ES...** (below Jailbreak), then answer Yes
+in the **OpenGL ES** box. Shut the phone down and start it again. Nothing changes unless
+you choose this. The command-line form is `vphone-ctl.ps1 -OpenGLES`; see
+[Command line](command-line.md#vphone-ctlps1).
 
-Not done: the fix in the phone-making tools was drafted but not built or run; a way to add
-the key to a phone that is already made was done by hand once, not made into a feature.
+The operation downloads the installed kernel through the control service, adds the key
+without changing its size, uploads under another name, reads it back and compares SHA-256,
+then keeps the original beside it as `kernelcache.before-opengles` and swaps in the new one.
+There is no undo menu. Status: **OpenGL ES is on from the next start of this phone**, or
+**OpenGL ES is already on in this phone**.
+
+Verified on 2026-12-12 on the PC and throw-away iPhone 16 described above (made with 0.5.30):
+the command-line operation took under a minute for the 43 MB kernel. After the next start,
+`-[EAGLContext initWithAPI:]` succeeded for OpenGL ES 1, 2 and 3; a second run reported
+already on. The menu item was not clicked; it calls the same function.
+
+The app results are in the tables above. Only NVIDIA and this iPhone 16 with iOS 27.0.1
+were tried; AMD, Intel, iPad, iPhone Duo and other iOS versions were not. Each app was
+watched for 30 seconds to a few minutes, only as far as recorded. Phira's text and trails
+remain unexplained. Games in play beyond ClassiCube's generated world were not tried in
+this pass.
 
 ## osu! in play
 

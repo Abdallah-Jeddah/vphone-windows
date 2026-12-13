@@ -17,7 +17,7 @@
   <sub>上:iPhone 16;下:iPhone Duo,折叠和展开。<a href="https://atomsprout.com/vphone-windows/">网站上有更多截图</a>。</sub>
 </p>
 
-> **状态:0.5.31,早期可行性验证。** 目前只在一台机器上能启动、能用。模拟器有安装包,但手机镜像仍要自己做。速度不快,只测了几个小时。使用前请先看[能做什么](#能做什么)和[已知限制](#已知限制)。
+> **状态:0.5.32 (2026-12-12),早期可行性验证。** 目前只在一台机器上能启动、能用。模拟器有安装包,但手机镜像仍要自己做。速度不快,只测了几个小时。使用前请先看[能做什么](#能做什么)和[已知限制](#已知限制)。
 
 ## 这是什么
 
@@ -72,8 +72,7 @@ vphone-windows 是 [vphone-linux](https://github.com/YahiaAngelo/vphone-linux) �
 ## 游戏和应用
 
 十个应用在测试机上的结果见[应用和游戏兼容性](docs/compatibility.md)(英文)。它们都安装成功。
-Metal 应用在已测试的范围内可以工作,包括通过 MoltenVK 使用 Metal 的 RetroArch;OpenGL ES 应用不能工作。
-原先黑屏的两个 SDL2 应用中,DevilutionX 从 0.5.23 起可以绘制(能开始新游戏,人物能在城镇里走动),VCMI 的启动器因 OpenGL ES 失败。PPSSPP 第一次启动因 OpenGL ES 失败,把后端设为 Vulkan 后能显示主界面。从 0.3.0 起,窗口自动将启动看门狗的倍率设为 10,
+Metal 应用在已测试的范围内可以工作,包括通过 MoltenVK 使用 Metal 的 RetroArch。从 0.5.32 起,已测试的 OpenGL ES 应用也能绘制:ClassiCube 能进入生成的世界;PPSSPP 不用改设置就能显示 OpenGL ES 主菜单;VCMI 显示语言页,Delta 显示空的 Games 页面,iDOS 显示 DOS 提示符。Phira 能绘制并响应触摸,但有字母缺失或错误、面板滑动时留下拖影的问题。0.5.32 之前做好的手机需用一次 **Phone > Turn on OpenGL ES...**,然后关机再启动;新手机不需要操作。这次只在 NVIDIA 显卡、iPhone 16 和 iOS 27.0.1 上测试,每个应用看了 30 秒到几分钟,只试到[记录的范围](docs/compatibility.md#why-opengl-es-fails)(英文)。DevilutionX 从 0.5.23 起可以绘制(能开始新游戏,人物能在城镇里走动)。从 0.3.0 起,窗口自动将启动看门狗的倍率设为 10,
 从手机下次启动起生效;调整后 osu! 和 RetroArch 都能启动。osu! 的一个关卡已打通,约 54 帧/秒,
 由脚本移动鼠标完成。键盘和手柄可以绑定到屏幕上的位置(见[游戏操作](docs/guide/game-controls.md),英文);手柄没有实测。
 
@@ -304,7 +303,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1
 - **0.5.29,已完成:** 模拟器崩溃时会在日志里留下记录,并保存一个小的转储文件用于报告。用故意制造的崩溃试过;没有用真实的驱动崩溃试过。
 - **0.5.30,已完成:** 新的 WSL 工具包,带有 pull request 37 的制作修复;显卡驱动在编译计算着色器时出错,崩溃记录会写出该着色器的函数名。
 - **0.5.31,已完成:** 按 PC 内存大小选择缓冲区,让翻译后的代码保留更久;崩溃记录也会写出渲染着色器的名称。
-- **接下来:** 等测试结果指出原因后修复 AMD 显卡的噪点。原计划的运行速度一步(把寄存器留在 x86 寄存器里)在动手前先做了测量,最多只能快 4% 到 6%,所以没有做,详见路线图。之后的 0.5.x 版本尝试 iPad mini 和更多应用,再往后是 Apple TV 和 OpenGL ES。
+- **0.5.32,已完成:** OpenGL ES 渲染器键、深度纹理和着色器支持;旧手机可用 **Phone > Turn on OpenGL ES...** 开启,然后关机再启动。[兼容性](docs/compatibility.md#why-opengl-es-fails)(英文)记录了测试范围和限制。
+- **接下来:** 等测试结果指出原因后修复 AMD 显卡的噪点。原计划的运行速度一步(把寄存器留在 x86 寄存器里)在动手前先做了测量,最多只能快 4% 到 6%,所以没有做,详见路线图。之后的 0.5.x 版本尝试 iPad mini 和更多应用,再往后是 Apple TV。OpenGL ES 的后续工作是 Phira 的文字和拖影、其他显卡,以及 ClassiCube 生成的世界之外的游戏实玩。
 
 不在计划内:登录 Apple ID、App Store、iMessage。虚拟手机过不了苹果的设备验证,目前没有可行的办法。
 

@@ -7,6 +7,7 @@
 #   vphone-ctl.ps1 -Install App.ipa [-Launch bundle.id]
 #   vphone-ctl.ps1 -Screenshot out.jpg
 #   vphone-ctl.ps1 -Rpc method -Params '{"k":"v"}'
+#   vphone-ctl.ps1 -OpenGLES         turn OpenGL ES on in a phone made before 0.5.32
 #   vphone-ctl.ps1 -Attend           the phone's window: menu bar, picture, status bar; waits for
 #                                    boot, then syncs the clock and unlocks
 #   vphone-ctl.ps1 -Bar              the same window for a phone that is already running
@@ -16,7 +17,7 @@
 param(
     [int]$Port = 4456,
     [string]$Button, [switch]$Unlock, [switch]$Clock, [switch]$Stop,
-    [string]$Install, [string]$Launch, [string]$Screenshot, [string]$Rpc, [string]$Params = '{}',
+    [string]$Install, [string]$Launch, [string]$Screenshot, [string]$Rpc, [string]$Params = '{}', [switch]$OpenGLES,
     [switch]$Attend, [switch]$Bar, [int]$QemuPid = 0, [string]$DropFile, [string]$VM, [int]$Qmp = 4455, [int]$Control = 0
 )
 $ErrorActionPreference = 'Stop'
@@ -53,9 +54,9 @@ function Get-InstallFailure([string]$Text) {
     return $line
 }
 
-function Invoke-VphonedHttp([string]$Method, [string]$Path, [string]$Body, [int]$TimeoutMs = 40000, [string]$Upload) {
+function Invoke-VphonedHttp([string]$Method, [string]$Path, [string]$Body, [int]$TimeoutMs = 40000, [string]$Upload, [string]$Download) {
     $c = New-Object Net.Sockets.TcpClient
-    $file = $null; $ms = $null
+    $file = $null; $ms = $null; $target = $null
     try {
         $c.NoDelay = $true
         $pending = $c.BeginConnect('127.0.0.1', $Port, $null, $null)
@@ -113,18 +114,23 @@ function Invoke-VphonedHttp([string]$Method, [string]$Path, [string]$Body, [int]
         $lengths = [regex]::Matches($headers, '(?im)^Content-Length:\s*(\d+)\s*\r$')
         if ($lengths.Count -ne 1) { throw 'missing or invalid Content-Length' }
         $left = [long]$lengths[0].Groups[1].Value
+        $ok = $status -ge 200 -and $status -lt 300
         $ms = New-Object IO.MemoryStream
+        # A file asked for goes to disk as it arrives; an error's text is kept in memory as usual.
+        if ($Download -and $ok) { $target = [IO.File]::Create($Download) }
+        $sink = if ($target) { $target } else { $ms }
         $buf = New-Object byte[] 65536
         while ($left -gt 0) {
             $n = $s.Read($buf, 0, [int][math]::Min($buf.Length, $left))
             if ($n -le 0) { throw 'incomplete HTTP body' }
-            $ms.Write($buf, 0, $n); $left -= $n
+            $sink.Write($buf, 0, $n); $left -= $n
         }
         $text = [Text.Encoding]::UTF8.GetString($ms.ToArray())
-        if ($status -lt 200 -or $status -ge 300) { throw (Format-VphonedError "HTTP ${status}: $text") }
+        if (-not $ok) { throw (Format-VphonedError "HTTP ${status}: $text") }
         return $text
     } finally {
         if ($file) { $file.Dispose() }
+        if ($target) { $target.Dispose() }
         if ($ms) { $ms.Dispose() }
         $c.Close()
     }
@@ -166,6 +172,109 @@ function Test-VphonedReady {
 function Save-VphoneScreenshot([string]$Path) {
     $r = Invoke-Vphoned 'screen.screenshot'
     [IO.File]::WriteAllBytes($Path, [Convert]::FromBase64String($r.data))
+}
+
+# OpenGL ES in a phone made before 0.5.32.
+#
+# iOS finds its OpenGL ES renderer through a property of the graphics driver, "IOGLESBundleName",
+# which comes from the driver's entry in the kernel file. The paravirtual GPU's entry has no such
+# property, so every OpenGL ES app gets no context and shows a black screen. Phones made with
+# 0.5.32 or later get the property when they are made (vphone-linux's kernel patch); in the
+# versions before, that patch failed without saying so.
+#
+# Add-VphoneGLESKey does to a kernel file what that patch does: it adds the key and its value
+# "AppleMetalGLRenderer" (Apple's OpenGL ES on Metal, which is on the phone) after the IOClass
+# line of the AppleParavirtGPU entry, and takes the same number of bytes out of the indentation
+# of the lines that follow, so the file keeps its size and every other byte its place. It returns
+# $false, and writes nothing, when the key is already there.
+function Add-VphoneGLESKey([string]$Path, [string]$Out) {
+    $latin = [Text.Encoding]::GetEncoding(28591)
+    $bytes = [IO.File]::ReadAllBytes($Path)
+    $t = $latin.GetString($bytes)
+    $o = [StringComparison]::Ordinal
+    $key = '<key>IOClass</key>'; $value = '<string>AppleParavirtGPU</string>'
+    $hits = New-Object Collections.ArrayList
+    for ($at = $t.IndexOf($value, $o); $at -ge 0; $at = $t.IndexOf($value, $at + 1, $o)) {
+        $k = $at
+        while ($k -gt 0 -and " `t`r`n".IndexOf($t[$k - 1]) -ge 0) { $k-- }
+        if ($k -ge $key.Length -and [string]::CompareOrdinal($t, $k - $key.Length, $key, 0, $key.Length) -eq 0) { [void]$hits.Add(@(($k - $key.Length), $at)) }
+    }
+    if ($hits.Count -ne 1) { throw "the kernel file has $($hits.Count) driver entries for the paravirtual GPU, not one" }
+    $keyAt = [int]$hits[0][0]; $valueEnd = [int]$hits[0][1] + $value.Length
+    $open = $t.LastIndexOf('<dict>', $keyAt, $o); $close = $t.IndexOf('</dict>', $valueEnd, $o)
+    if ($open -lt 0 -or $close -lt 0) { throw 'the paravirtual GPU entry is not inside a dictionary' }
+    $entry = $t.Substring($open, $close - $open)
+    if ($entry.IndexOf('<dict>', 6, $o) -ge 0) { throw 'the paravirtual GPU entry is not a plain list of keys' }
+    if ($entry -notmatch '<key>IOMatchCategory</key>\s*<string>IOAcceleratorES</string>') { throw 'the paravirtual GPU entry is not the OpenGL ES accelerator' }
+    if ($entry.IndexOf('<key>IOGLESBundleName</key>', $o) -ge 0) { return $false }
+    $lineStart = $keyAt
+    while ($lineStart -gt $open -and "`t ".IndexOf($t[$lineStart - 1]) -ge 0) { $lineStart-- }
+    $lineEnd = $t.IndexOf("`n", $valueEnd, $o)
+    if ($t[$lineStart - 1] -ne "`n" -or $lineEnd -lt 0 -or $t.Substring($valueEnd, $lineEnd - $valueEnd).Trim()) { throw 'the IOClass key and its value are not one line each' }
+    $indent = $t.Substring($lineStart, $keyAt - $lineStart)
+    $insert = $indent + "<key>IOGLESBundleName</key>`n" + $indent + "<string>AppleMetalGLRenderer</string>`n"
+    # Room for the new lines: leading tabs and spaces of the lines after them, which only stand
+    # between one tag's end and the next tag's start.
+    $end = $t.IndexOf('</plist>', $lineEnd, $o)
+    $lines = New-Object Text.StringBuilder
+    $pos = $lineEnd + 1; $freed = 0
+    while ($freed -lt $insert.Length) {
+        $next = if ($pos -lt $end) { $t.IndexOf("`n", $pos, $o) } else { -1 }
+        if ($next -lt 0 -or $t[$pos - 1] -ne "`n" -or $t[$pos - 2] -ne '>') { throw 'no room for the new key after the paravirtual GPU entry' }
+        $tag = $pos
+        while ($tag -lt $next -and "`t ".IndexOf($t[$tag]) -ge 0) { $tag++ }
+        $take = 0
+        if ($t[$tag] -eq '<') { $take = [Math]::Min($tag - $pos, $insert.Length - $freed) }
+        [void]$lines.Append($t, $pos + $take, $next - $pos - $take + 1)
+        $freed += $take; $pos = $next + 1
+    }
+    $patch = $latin.GetBytes($insert + $lines.ToString())
+    if ($patch.Length -ne $pos - $lineEnd - 1) { throw 'the changed part does not have the size of the part it replaces' }
+    [Array]::Copy($patch, 0, $bytes, $lineEnd + 1, $patch.Length)
+    [IO.File]::WriteAllBytes($Out, $bytes)
+    return $true
+}
+# The running phone's installed kernel file gets the key; the kernel as it was stays beside it as
+# "kernelcache.before-opengles". The new file is written under another name, read back and
+# compared before it takes the kernel's name. It takes effect at the phone's next start.
+function Enable-VphoneGLES {
+    $url = { param([string]$guest) '/v1/files/content?path=' + [Uri]::EscapeDataString($guest) }
+    $work = Join-Path $env:TEMP ('vphone-opengles-' + [Guid]::NewGuid().ToString('N'))
+    [void][IO.Directory]::CreateDirectory($work)
+    try {
+        $active = Join-Path $work 'active'
+        [void](Invoke-VphonedHttp 'GET' (& $url '/private/preboot/active') $null 60000 $null $active)
+        $boot = ([IO.File]::ReadAllText($active)).Trim()
+        if ($boot -notmatch '^[0-9A-Fa-f]{40,}$') { throw 'could not find the folder iOS starts from' }
+        $dir = "/private/preboot/$boot/System/Library/Caches/com.apple.kernelcaches"
+        $names = @((Invoke-Vphoned 'files.list' @{ path = $dir } 60000).entries | ForEach-Object { $_.name })
+        if ($names -notcontains 'kernelcache') { throw 'could not find the installed kernel file' }
+        $old = Join-Path $work 'kernelcache'; $new = Join-Path $work 'kernelcache.new'; $back = Join-Path $work 'kernelcache.back'
+        [void](Invoke-VphonedHttp 'GET' (& $url "$dir/kernelcache") $null 300000 $null $old)
+        if (-not (Add-VphoneGLESKey $old $new)) { return 'OpenGL ES is already on in this phone' }
+        if ($names -contains 'kernelcache.new') { [void](Invoke-Vphoned 'files.remove' @{ path = "$dir/kernelcache.new" } 60000) }
+        [void](Invoke-VphonedHttp 'PUT' (& $url "$dir/kernelcache.new") $null 300000 $new)
+        [void](Invoke-VphonedHttp 'GET' (& $url "$dir/kernelcache.new") $null 300000 $null $back)
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try {
+            $a = [BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($new)))
+            $b = [BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($back)))
+        } finally { $sha.Dispose() }
+        if ($a -ne $b) {
+            try { [void](Invoke-Vphoned 'files.remove' @{ path = "$dir/kernelcache.new" } 60000) } catch {}
+            throw 'the new kernel file did not arrive whole; nothing was changed'
+        }
+        # An earlier copy is the older, untouched kernel: keep it.
+        if ($names -contains 'kernelcache.before-opengles') { [void](Invoke-Vphoned 'files.remove' @{ path = "$dir/kernelcache" } 60000) }
+        else { [void](Invoke-Vphoned 'files.rename' @{ from = "$dir/kernelcache"; to = "$dir/kernelcache.before-opengles" } 60000) }
+        try { [void](Invoke-Vphoned 'files.rename' @{ from = "$dir/kernelcache.new"; to = "$dir/kernelcache" } 60000) }
+        catch {
+            # Without a kernel file the phone would not start again: put the old one back.
+            [void](Invoke-Vphoned 'files.copy' @{ from = "$dir/kernelcache.before-opengles"; to = "$dir/kernelcache" } 120000)
+            throw
+        }
+        'OpenGL ES is on from the next start of this phone'
+    } finally { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
 # Stop or continue the whole virtual phone through QEMU's own control port ('stop' or 'cont').
@@ -436,7 +545,7 @@ public struct RECT { public int L, T, R, B; }
     # meanwhile. $later runs $what there (its own text, so it sees only its arguments and the
     # functions below), then calls $then here with the result and, if it failed, the reason.
     $iss = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
-    foreach ($name in 'Format-VphonedError', 'Invoke-VphonedHttp', 'Invoke-Vphoned', 'Save-VphoneScreenshot', 'Sync-VphoneClock', 'Get-VphoneApps', 'Invoke-Qmp', 'Get-VphoneFold', 'Switch-VphoneFold', 'Switch-SilentMode', 'Test-RecoveryMode') {
+    foreach ($name in 'Format-VphonedError', 'Invoke-VphonedHttp', 'Invoke-Vphoned', 'Save-VphoneScreenshot', 'Sync-VphoneClock', 'Get-VphoneApps', 'Invoke-Qmp', 'Get-VphoneFold', 'Switch-VphoneFold', 'Switch-SilentMode', 'Add-VphoneGLESKey', 'Enable-VphoneGLES', 'Test-RecoveryMode') {
         $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry($name, (Get-Item "function:$name").Definition)))
     }
     foreach ($v in @(@('Port', $Port), @('Qmp', $Qmp), @('ErrorActionPreference', 'Stop'))) {
@@ -759,6 +868,15 @@ public struct RECT { public int L, T, R, B; }
     }.GetNewClosure())
     [void]$mJailbreak.DropDownItems.Add($i)
     [void]$mPhone.DropDownItems.Add($mJailbreak)
+    # A phone made before 0.5.32 gives apps no OpenGL ES (see Enable-VphoneGLES). Nothing is
+    # changed unless the user asks here.
+    $openGLGo = $run
+    $i = New-Object Windows.Forms.ToolStripMenuItem; $i.Text = 'Turn on &OpenGL ES...'
+    $i.Add_Click({
+        $answer = [Windows.Forms.MessageBox]::Show($f, "Apps that draw with OpenGL ES show a black screen on a phone made before 0.5.32, because iOS finds no OpenGL ES renderer for the phone's graphics driver. This adds the missing entry to the phone's kernel file. A phone made with 0.5.32 or later has it already, and then nothing is changed.`n`nThe kernel file as it was stays on the phone as ""kernelcache.before-opengles"". The change works from the phone's next start: shut it down and start it again.`n`nTurn OpenGL ES on?", 'OpenGL ES', 'YesNo', 'Question', 'Button2')
+        if ($answer -eq 'Yes') { & $openGLGo { Enable-VphoneGLES } $null @() }
+    }.GetNewClosure())
+    [void]$mPhone.DropDownItems.Add($i)
     # A new phone has Location Services off and no position (it has no GPS). This turns them on and
     # sets the position the user types, as Settings and a simulated location would; nothing is
     # changed without asking. Weather still asks for its permission once, as on a phone.
@@ -1332,6 +1450,10 @@ elseif ($Button) { Invoke-Vphoned 'input.button' @{ name = $Button } | ConvertTo
 elseif ($Unlock) { Invoke-Vphoned 'screen.unlock' | ConvertTo-Json -Compress }
 elseif ($Clock) { Sync-VphoneClock | ConvertTo-Json -Compress }
 elseif ($Screenshot) { Save-VphoneScreenshot $Screenshot; "saved $Screenshot" }
+elseif ($OpenGLES) {
+    try { Enable-VphoneGLES; exit 0 }
+    catch { $_.Exception.Message; exit 1 }
+}
 elseif ($Rpc) {
     $p = @{}; ($Params | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $p[$_.Name] = $_.Value }
     Invoke-Vphoned $Rpc $p | ConvertTo-Json -Depth 8

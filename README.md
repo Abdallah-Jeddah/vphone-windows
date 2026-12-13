@@ -18,7 +18,7 @@ rendered by the host GPU.
   <sub>iPhone 16 (top) and iPhone Duo, folded and unfolded (bottom). <a href="https://atomsprout.com/vphone-windows/">More on the site</a>.</sub>
 </p>
 
-> **Status: 0.5.31, early proof of feasibility.** It boots and is usable on one machine. There is
+> **Status: 0.5.32 (2026-12-12), early proof of feasibility.** It boots and is usable on one machine. There is
 > an installer for the emulator, but you still make the phone image yourself. It is not fast and
 > has had only a few hours of testing. See [What works](#what-works) and
 > [Known limits](#known-limits) before expecting anything.
@@ -96,9 +96,14 @@ Current measurements are in [docs/benchmarks.md](docs/benchmarks.md); the earlie
 
 See [app and game compatibility](docs/compatibility.md) for the ten apps tried on the test
 machine. All installed. The Metal apps work as far as tested, including RetroArch through
-MoltenVK; OpenGL ES apps do not. Of the two SDL2 apps that stayed black, DevilutionX draws from
-0.5.23 (a new game starts and the character walks through the town), and VCMI's launcher fails on OpenGL ES.
-PPSSPP fails on OpenGL ES on its first start and shows its menu once its backend is Vulkan.
+MoltenVK. From 0.5.32 tested OpenGL ES apps draw too: ClassiCube reaches a generated world;
+PPSSPP opens its OpenGL ES menu without a setting; VCMI draws its language page, Delta its
+empty Games screen, and iDOS its DOS prompt. Phira draws and accepts touch but has missing
+or wrong letters and sliding-panel trails. Phones made before 0.5.32 need **Phone > Turn on
+OpenGL ES...** once, then a shutdown and a new start; new phones need no action. Only an
+NVIDIA GPU and iPhone 16 with iOS 27.0.1 were tried in this pass, for 30 seconds to a few
+minutes per app, only as far as [recorded](docs/compatibility.md#why-opengl-es-fails).
+DevilutionX draws from 0.5.23 (a new game starts and the character walks through the town).
 From 0.3.0 the window automatically sets the launch watchdog scale to 10,
 from the phone's next start; osu! and RetroArch then start. One level of osu! was
 finished at about 54 frames/s, by a script moving the mouse. Keys and a controller can be bound to
@@ -439,10 +444,14 @@ The plan, with what is realistic and the open tasks for each version, is in
 - **0.5.30, done:** a new WSL tools archive with the maker fix from pull request 37, and the
   crash record names the compute shader a graphics driver was compiling when it faulted.
 - **0.5.31, done:** translated code stays longer in a buffer sized for the PC's memory, and the crash record names render shaders too.
+- **0.5.32, done:** OpenGL ES renderer key, depth texture and shader support; existing phones
+  can turn it on with **Phone > Turn on OpenGL ES...**, then shut down and start again.
+  [Compatibility](docs/compatibility.md#why-opengl-es-fails) records the checks and limits.
 - **Next:** the noise on AMD cards, when reporters' tries show the cause. The running-speed step
   that was planned (registers kept in x86 registers) was measured before it was built and would give
   at most 4% to 6%, so it was not built; see the roadmap. iPad mini and more apps follow in a
-  later 0.5.x version, then Apple TV and OpenGL ES.
+  later 0.5.x version, then Apple TV. OpenGL ES follow-up: Phira's text and trails, other GPUs,
+  and games in play beyond ClassiCube's generated world.
 
 Not planned: Apple ID sign-in, the App Store and iMessage. A virtual phone does not pass
 Apple's device check and no workable route is known.

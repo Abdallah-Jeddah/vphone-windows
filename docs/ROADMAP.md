@@ -16,13 +16,17 @@ games follow, unchanged in content.
 Each milestone below is a version with a goal, a way to tell it is done, and a list of open
 tasks. Dates are not promised. Tick marks show what is done.
 
-## Where it stands (0.5.31, 2026-12-12)
+## Where it stands (0.5.32, 2026-12-12)
 
 What there is now, beside the numbers below (which are from 0.5.10 and were not measured again):
 
 - Three devices from the first page: iPhone 16, iPhone Duo and iPad mini (iPadOS 27.0.1, since
   0.5.20). On the iPad mini, 46 of 49 apps that were tried drew their screen
   ([compatibility](compatibility.md#on-the-ipad-mini)).
+- OpenGL ES apps draw from 0.5.32; phones made before it need **Phone > Turn on OpenGL ES...**,
+  then a shutdown and a new start. ClassiCube reaches a generated world; the other checks
+  mostly stopped at first screens. Phira has text and sliding-panel defects. This pass used
+  only NVIDIA and an iPhone 16 with iOS 27.0.1; see [compatibility](compatibility.md#why-opengl-es-fails).
 - **Phone > Jailbreak** installs and removes the Irisin package manager (0.5.25); no package was tried.
 - A restart from inside iOS brings the phone back (0.5.26).
 - **View > Rotate** turns an iPad mini to real landscape (0.5.28): iOS is told that the device was
@@ -67,7 +71,7 @@ The launch range is approximate: Settings reached 5.53 seconds. Measurements and
 |---|---|---|
 | Speed | Clearly better is within reach; ten times faster on x86 is not | An app launch is a serial chain that runs at the single-thread speed of instruction translation |
 | Install apps | Mostly there already; the work is the interface | Only app files that are not encrypted |
-| Games | Metal games are reachable; OpenGL ES games are not until OpenGL ES works | OpenGL ES fails on the paravirtual GPU. osu! ran at about 54 frames/s in play; heavier games are unknown. App Store files are encrypted |
+| Games | Metal games and tested OpenGL ES apps draw | OpenGL ES is supported from 0.5.32. ClassiCube reaches a generated world; most other checks stopped at first screens. Phira has text and trails defects; other GPUs and deeper play remain to be checked. See [compatibility](compatibility.md#why-opengl-es-fails). App Store files are encrypted |
 
 What is known about speed, from this machine and from vphone-linux's own measurements:
 
@@ -127,8 +131,9 @@ speed and games.
 | 0.5.29 | A crash record and a minidump (released) | When the emulator crashes, `qemu.err.log` says where and a `.dmp` file is saved for the report; shown with a crash made on purpose |
 | 0.5.30 | The crash record names the shader; a new WSL tools archive (released) | A fault in a driver's shader compile names the Metal function in the log; the archive carries pull request 37's fix; iOS installed again with it in 59 minutes |
 | 0.5.31 | Translated code stays longer; render shaders in crash records (released) | Block records moved out of the code buffer; the buffer grows with PC memory; no drops in the 8 GiB, 24-launch test on the test PC; graphics pipeline crash line checked on NVIDIA, not AMD |
+| 0.5.32 | OpenGL ES (released) | The maker adds the renderer key, existing phones have an opt-in menu item, and the host takes the renderer's shaders and depth texture; see [compatibility](compatibility.md#why-opengl-es-fails) for results and limits |
 | Later 0.5.x | More apps | A larger set of unencrypted `.ipa` files is tested and published |
-| Later | Apple TV, OpenGL ES | Experiments first; see below |
+| Later | Apple TV | Experiments first; see below |
 
 On 2026-12-08, 0.5.7 was put before faster creation: most recent reports are about phones that
 cannot be made or do not start, not about speed. The same day the everyday faults were moved into 0.5.7, before
@@ -995,14 +1000,14 @@ If it is taken up again:
 - [ ] Either way: the watch's changes to the system without macOS tools (the same question as
       "change iOS before it is installed"), the first start, a 416x496 window, and, for pairing, an
       iPhone and a watch running together.
-- [ ] OpenGL ES: three causes were found on 2026-12-12 and are written down in
-      [compatibility.md](compatibility.md#why-opengl-es-fails): the kernel patch that names the
-      renderer does not take effect on Linux, the host does not build a swizzled texture that
-      is written, and the host does not read OpenGL ES shaders. Next: make the kernel patch
-      take effect (and fail loudly), add the key to phones already made, then the host side.
-      Earlier note: investigate whether it can work on the paravirtual GPU, or document it as a hard
-      limit. Three of the ten tested apps fail because of it, and two more probably do. Injecting
-      ANGLE's Metal backend or building it into apps is not possible for third-party binaries.
+- [x] OpenGL ES in 0.5.32 (2026-12-12): the maker's kernel patch now adds the renderer key,
+      **Phone > Turn on OpenGL ES...** adds it to existing phones when chosen, and metal2vulkan
+      takes Apple's OpenGL ES shaders and the renderer's depth texture. Shut an existing phone
+      down and start it again after applying the change. See
+      [compatibility.md](compatibility.md#why-opengl-es-fails) for results and limits.
+- [ ] OpenGL ES follow-up: Phira's missing or wrong letters and sliding-panel trails; AMD and
+      Intel GPUs; games in play beyond ClassiCube's generated world. Only iPhone 16 with
+      iOS 27.0.1 was tried; iPad, iPhone Duo and other iOS versions remain unverified.
 
 ## Alongside these versions
 

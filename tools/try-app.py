@@ -77,8 +77,8 @@ def main():
     res.update(version=info.get('build'), encrypted=info.get('encrypted'))
 
     try:
-        vphoned.rpc('screen.unlock', {}, timeout=10); time.sleep(2)
-    except (RuntimeError, SystemExit):
+        vphoned.rpc('screen.unlock', {}, timeout=30); time.sleep(2)
+    except (RuntimeError, SystemExit, OSError):
         pass
     try:
         r = vphoned.rpc('apps.launch', {'bundle_id': bundle})

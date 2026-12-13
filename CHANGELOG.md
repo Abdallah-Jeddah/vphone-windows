@@ -2,6 +2,48 @@
 
 ## Unreleased
 
+## 0.5.32 — 2026-12-12
+
+### Added
+
+- OpenGL ES apps now draw. The rebuilt WSL tools archive fixes the kernel patch that adds
+  `IOGLESBundleName = AppleMetalGLRenderer` to the paravirtual GPU's driver entry. Its last
+  check used Foundation to parse the property list, which fails on Linux: the patch was
+  silently dropped while `PatchReceipt.plist` still listed it. The check now compares bytes.
+  In WSL, on an iPhone 16 folder made with 0.5.30 (iOS 27.0.1), the firmware-patch step
+  reports 255 patches instead of 254; its kernel matches byte for byte the hand-changed one
+  that starts and gives apps OpenGL ES contexts. Making a new phone from start to finish
+  with the new archive is not verified.
+- Phones made before 0.5.32 need **Phone > Turn on OpenGL ES...** once, while the phone is
+  running, then a shutdown and a new start. Nothing changes unless chosen. After a Yes/No
+  question titled **OpenGL ES**, it downloads the installed kernel through the control
+  service, adds the key without changing the file size, uploads under another name, reads
+  it back and compares SHA-256, keeps the original as `kernelcache.before-opengles` on the
+  phone, and swaps in the new kernel. Status: **OpenGL ES is on from the next start of this
+  phone**, or **OpenGL ES is already on in this phone**. The command-line form is
+  `vphone-ctl.ps1 -OpenGLES`. On 2026-12-12, on the test PC below, this form took under a
+  minute for the 43 MB kernel on a throw-away iPhone 16 (iOS 27.0.1, made with 0.5.30).
+  After the next start `-[EAGLContext initWithAPI:]` succeeded for OpenGL ES 1, 2 and 3;
+  a second run reported already on. The menu itself was not clicked; it calls the same
+  function. There is no undo menu; the original kernel stays on the phone.
+- metal2vulkan (`0e33e3d`) takes Apple's OpenGL ES renderer's shaders: languages
+  `OpenGL ES GLSL` (ES 2/3) and `OpenGL ES Program` (ES 1 fixed function), two compile
+  options, `mad` and `mod`, GLSL fragment discard, and interpolation marks on vertex outputs.
+  It also builds the renderer's depth texture, read through a channel mapping and rendered
+  to, when every stored channel maps to itself.
+- App checks on 2026-12-12 with the emulator build in 0.5.32: Intel Core i9-14900F,
+  NVIDIA RTX 4080 SUPER, 32 GB, Windows 11; throw-away iPhone 16, iOS 27.0.1, with the key
+  added. ClassiCube 1.3.9 opens a generated Singleplayer world at 115 to 120 frames/s and
+  dragging turns the view. PPSSPP 1.20.4 opens its OpenGL ES main menu without a setting;
+  VCMI 1.7.5 draws its language page; Delta 1.6 stays on Games / No Games; iDOS 2.1 draws
+  its DOS prompt. Phira 0.6.7 draws its home screen and accepts touch, but letters are missing
+  or wrong and the login panel leaves trails as it slides; the cause is open. Each app was
+  watched for 30 seconds to a few minutes. No game was run in PPSSPP or Delta, nothing was
+  typed in iDOS, nothing beyond VCMI's first screen or Phira's home and login screens was
+  tried. ClassiCube building, multiplayer, sound and longer play were not tried. No AMD or
+  Intel GPU, iPad, iPhone Duo or other iOS version was tried. See
+  [Compatibility](docs/compatibility.md#why-opengl-es-fails) for results and limits.
+
 ## 0.5.31 — 2026-12-12
 
 ### Changed

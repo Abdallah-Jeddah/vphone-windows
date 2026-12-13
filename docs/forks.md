@@ -19,6 +19,15 @@ vphone-linux, which makes the phone in WSL, is not a submodule. Since 2026-12-09
 
 
 
+For 0.5.32 (2026-12-12), metal2vulkan is pinned at `0e33e3d`,
+"Take the shaders of Apple's OpenGL ES renderer". It takes the renderer's ES 2/3 and ES 1
+shaders and builds its depth texture when the stored channels map to themselves. The
+qemu-vphone and reims-vgpu pins are unchanged. See
+[Compatibility](compatibility.md#why-opengl-es-fails) for app checks and limits.
+The tests added for this change pass on Linux. One older test,
+`a_specialization_computes_the_entry_dominator_tree_once`, fails in the full suite both
+with and without the change.
+
 The smaller vphone-cli, linux-apfs-rw and usbmuxd forks are dependencies of the WSL phone-creation tools, rather than additional Windows runtime submodules.
 
 Initialize the Windows sources with `git submodule update --init --depth 1`. A recursive clone also fetches the Linux copies and nested dependencies and is much larger. Changing a branch name in `.gitmodules` does not move a pinned commit. See [Build from source](build.md#changing-a-fork) for the update procedure and [Licensing](LICENSING.md) for distribution obligations.

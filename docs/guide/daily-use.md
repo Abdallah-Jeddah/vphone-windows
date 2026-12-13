@@ -26,6 +26,7 @@ Start **vphone-windows** from the Start menu. Click to tap, drag to swipe, and h
 | Background services > All | | Restore disabled services from the next start |
 | Jailbreak > Install Irisin... | | After a question, install the Irisin package manager and a root folder for packages, then open Irisin |
 | Jailbreak > Remove... | | After a question, remove Irisin and that folder with every package in it |
+| Turn on OpenGL ES... | | For a phone made before 0.5.32, answer Yes in the OpenGL ES box while it is running, then shut it down and start it again; see [Compatibility](../compatibility.md#why-opengl-es-fails) |
 | Set location... | | Turn Location Services on and set the phone's position to the latitude and longitude you type |
 | Volume up | Ctrl+Up | Raise volume |
 | Volume down | Ctrl+Down | Lower volume |
@@ -42,6 +43,11 @@ Start **vphone-windows** from the Start menu. Click to tap, drag to swipe, and h
 Auto-lock writes the phone setting and takes effect within about 20 seconds. Sound is raised four times on the PC side, because iOS plays to the emulated sound device at about a twentieth of full scale; `VPHONE_SOUND_GAIN` (1 to 16) changes that before the phone starts. How late it comes has not been measured.
 
 Screenshots go into `vphone` inside your Windows Pictures folder. Names use `vphone-yyyyMMdd-HHmmss.jpg`. The status bar reports **Saved NAME (Phone > Open screenshot folder)**. Use **Open screenshot folder** to find the actual directory, including when Windows redirects Pictures.
+
+**Phone > Turn on OpenGL ES...** changes nothing unless you choose it. It keeps the original
+kernel on the phone as `kernelcache.before-opengles`; there is no undo menu. The command-line
+form was verified on 2026-12-12 on an iPhone 16 with iOS 27.0.1; the menu itself was not clicked.
+See [Compatibility](../compatibility.md#why-opengl-es-fails) for the operation and testing limits.
 
 ## Jailbreak
 
