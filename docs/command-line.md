@@ -40,7 +40,7 @@ replaces three variables for that start, whatever they were set to:
 | `VPHONE_PIXEL_INTERLOCK` | `0` |
 | `VPHONE_HOST_MEMORY` | `copy` |
 
-The window's title says `vphone-windows (safe mode)`, and `qemu.err.log` lists the features that were
+The window's title begins `vphone-windows (safe mode)`, and `qemu.err.log` lists the features that were
 left out. The phone is slower in safe mode, most of all in games. It changes nothing in the phone
 folder, and the next start without `-Safe` uses the usual settings again.
 
@@ -50,7 +50,7 @@ it from a shortcut asks whether to use safe mode this time.
 Safe mode only changes the graphics. A phone that stops for another reason, such as too little
 memory or a damaged phone folder, stops in safe mode too. Checked on 2026-12-13 on the NVIDIA test machine (RTX 4080 SUPER, an
 iPhone 16 with iOS 27.0.1: Settings and Safari opened); no AMD or Intel card has been tried in
-safe mode. The crash question was not seen, because no crash was produced for it.
+safe mode. The crash question was checked with a crash record planted in the log.
 
 ```powershell
 .\vphone.cmd -VM "C:\vphone\ios27" -Safe

@@ -7,12 +7,13 @@
 - **Safe mode.** `vphone.cmd -Safe`, and a Start menu shortcut **vphone-windows (safe mode)**,
   start a phone with every graphics feature a driver has been seen to mishandle left out, the
   pixel interlock off and the GPU working on copies of the phone's memory. The window's title
-  says `vphone-windows (safe mode)`. It changes nothing in the phone folder. It is slower, most of
+  begins `vphone-windows (safe mode)`. It changes nothing in the phone folder. It is slower, most of
   all in games. Checked on 2026-12-13 on the NVIDIA test machine (RTX 4080 SUPER) with an iPhone
   16 and iOS 27.0.1: iOS started, Settings and Safari opened, iOS shut down from inside, no crash
   line. No AMD or Intel card has been tried in safe mode.
 - When the last start of a phone ended in a crash, starting it from a shortcut asks whether to
-  start it in safe mode this time. The question was not seen here: no crash was produced for it.
+  start it in safe mode this time. Checked with a crash record planted in the log: the question
+  came up, and Yes started the phone in safe mode.
 - `tools/smoke.py`: starts a phone with the installed app (or a build of this checkout), waits for
   iOS and, on a first start, for its data, opens Settings and Safari or the apps given, takes
   pictures, reads the guest's frame rate, shuts iOS down from inside and checks the log for crash
