@@ -134,7 +134,9 @@ speed and games.
 | 0.5.32 | OpenGL ES (released) | The maker adds the renderer key, existing phones have an opt-in menu item, and the host takes the renderer's shaders and depth texture; see [compatibility](compatibility.md#why-opengl-es-fails) for results and limits |
 | 0.5.33 | Switches for faults we cannot reproduce (released) | `VPHONE_VK_WITHHOLD=GraphicsPipelineLibrary` makes render pipelines whole instead of linked from libraries, for the AMD crash reports in issue 12; `VPHONE_LARGE_PAGES=1` asks for the translated-code buffer in large pages, from a reader's patch. Both off by default; the second is unmeasured here |
 | 0.5.34 | AMD Radeon RX 9000 without maximal reconvergence (released) | Those cards are also made without `ShaderMaximalReconvergence` and `ShaderQuadControl`; a reporter with an RX 9070 reached the Home Screen with them withheld by hand, where the driver's shader compiler had faulted on iOS's blur shaders. Which of the three it mishandles is not known |
-| 0.5.35 | OpenGL ES: ETPad's light maps and Phira's letters (planned) | The two drawing faults that can be reproduced on the test PC. Alongside it, and outside the build: ask the AMD reporters whether 0.5.34 as it ships answers issues 12, 42 and 46; ask one of them to try the three withheld names one at a time, so the list can be cut to what the driver really mishandles; and wait for the log of the crash on shutting a phone down from inside iOS |
+| 0.5.35 | First start and making a phone (planned) | The reports from people who never reach a Home Screen: issues 38 and 39 are ours to reproduce and fix, issues 5 and 13 wait on their reporters' logs. Alongside it, and outside the build: ask the AMD reporters whether 0.5.34 as it ships answers issues 12, 42 and 46, and ask one of them to try the three withheld names one at a time |
+| 0.5.36 | A safe mode and a smoke test (candidates) | A start that withholds a conservative set of Vulkan features without the user knowing any variable name, so a crashing first start still shows something and leaves a usable log; and a command that boots the phone, opens three known apps and records pictures, frame rates and the log, in place of checking a release by hand |
+| Then | OpenGL ES: ETPad's light maps and Phira's letters | The two drawing faults that reproduce on the test PC. Ranked after the first-start work on 2026-12-12 |
 | Later 0.5.x | More apps | A larger set of unencrypted `.ipa` files is tested and published |
 | Later | Apple TV | Experiments first; see below |
 
@@ -1017,15 +1019,30 @@ If it is taken up again:
       with iOS 27.0.1 was tried; iPad, iPhone Duo and other iOS versions remain unverified.
       See [compatibility](compatibility.md#every-app-again-on-0532).
 
-### Open after 0.5.34, nothing started
+### Open after 0.5.34, in the order they will be done
 
-- [ ] ETPad's light-mapped walls and ground are black (follow-up 1 above). Planned for 0.5.35.
-      Reproducible on the test PC, so it needs no reporter.
-- [ ] Phira's missing or wrong letters and sliding-panel trails (follow-up 2 above). Planned for
-      0.5.35. Also reproducible here.
+The order changed on 2026-12-12: the reports from people who cannot make or start a phone at all
+now come before the drawing faults. Someone who never reaches a Home Screen is lost before they
+see a frame, which weighs more than a wall drawn wrong for someone already playing.
+
+- [ ] First start and making a phone, planned for 0.5.35. Issue 38 (the gpu-driver step fails on
+      WSL2, the Recovery ADD event overtakes it) and issue 39 (the cfw step has no offline path
+      for `ssh.tar.gz`) are ours to reproduce and fix. Issues 5 and 13 are single reports of a
+      failed first start and need their reporters' logs before anything can be done.
+- [ ] A safe mode, a candidate for 0.5.36. A start that withholds a conservative set of Vulkan
+      features and says so in the log, reached without reading any documentation, so that a first
+      start which crashes on an untested card still puts something on screen and leaves a log
+      worth reading. Today the same end is reached only by knowing `VPHONE_VK_WITHHOLD` exists.
+- [ ] A smoke test, a candidate for 0.5.36. Boot, open three known apps, take pictures, record
+      frame rates and keep the log, so a release is checked by a command instead of an hour of
+      driving a phone by hand. There is no automated test suite; this would be the first.
+- [ ] ETPad's light-mapped walls and ground are black (follow-up 1 above). Reproducible on the
+      test PC, so it needs no reporter.
+- [ ] Phira's missing or wrong letters and sliding-panel trails (follow-up 2 above). Also
+      reproducible here.
 - [ ] Ask whether 0.5.34 as it ships answers the AMD reports: issue 12 (RX 9070 and RX 9070 XT),
       issue 46 (RX 9060 XT) and issue 42. All three are the 0x75xx family the new default covers,
-      but none has been confirmed on the released build.
+      but none has been confirmed on the released build. Costs a comment each, not a release.
 - [ ] Cut the RX 9000 list to what the driver really mishandles. 0.5.34 withholds
       `ShaderMaximalReconvergence` and `ShaderQuadControl` together because one requires the
       other, and `DynamicRenderingLocalRead` beside them. Which of the three the fault is in is
@@ -1036,9 +1053,6 @@ If it is taken up again:
       Not reproducible on the test PC, where the same shutdown leaves no crash record.
 - [ ] Intel Arc A770: `Vulkan device was lost` in `newTextureWithDescriptor:iosurface:plane`
       (issue 40). No such card here.
-- [ ] The reports from people who cannot make or start a phone at all: issues 5, 13, 38 and 39.
-      Ranked below the drawing faults by the project's order (games, stability, speed in use),
-      not by how much they matter to the people who filed them.
 
 ## Alongside these versions
 
