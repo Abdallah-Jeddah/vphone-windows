@@ -134,6 +134,38 @@ it does not speed up a launch whose translations are in place. Other PCs, 16 GB 
 sessions of several hours were not checked. See [benchmarks](benchmarks.md#the-translated-code-buffer)
 for the memory cost and test conditions.
 
+### Large pages for the code buffer: `VPHONE_LARGE_PAGES`
+
+Unreleased. The processor keeps a small table of address translations. A code buffer of several
+GB in ordinary 4 KiB pages needs far more entries than that table holds, and the suggestion is
+that 2 MiB pages would make running translated code faster. `VPHONE_LARGE_PAGES=1` asks for the
+buffer in large pages:
+
+```powershell
+$env:VPHONE_LARGE_PAGES = '1'
+```
+
+Windows gives large pages only to an account that holds the "Lock pages in memory" right, which
+an administrator grants in the local security policy and which takes effect at the next sign-in.
+The whole buffer is then taken from physical memory at once and never paged out: with the
+default 6 GB buffer on a 32 GB PC, 6 GB of memory is held for the whole session. The allocation
+also needs that much contiguous physical memory, so it can fail on a PC that has been running
+for a while.
+
+Every failure falls back to the ordinary buffer and writes the reason to `qemu.err.log`, for
+example:
+
+```
+vphone: large pages not used: this account does not have the "Lock pages in memory" right (1300)
+```
+
+A buffer in large pages has no guard pages between the code regions, because the protection of
+a part of it cannot be changed.
+
+Whether it is faster is **unmeasured**: the test PC's account does not hold that right, so the
+only runs here took the fallback. The suggestion came from a reader; if you have the right
+granted, `tools/bench.py` before and after would settle it.
+
 ### Pixel interlock: `VPHONE_PIXEL_INTERLOCK`
 
 Since 0.5.13, for AMD graphics cards that stop with `the Vulkan device was lost` (issue 12). iOS draws

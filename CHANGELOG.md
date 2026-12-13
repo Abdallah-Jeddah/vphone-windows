@@ -12,6 +12,14 @@
   driver 26.11.2. This is a way to find out whether linking is what breaks those PCs, not a fix.
   On the NVIDIA test PC with the name set, ClassiCube's world drew at 107 to 114 frames per second
   against 115 to 120 without it. **Not checked**: any AMD card.
+- `VPHONE_LARGE_PAGES=1` asks for the translated-code buffer in large pages (2 MiB), so that the
+  processor needs far fewer address translations to run translated code. From a reader's
+  suggestion. Off by default. Windows gives large pages only to an account that holds the "Lock
+  pages in memory" right, holds the whole buffer in physical memory for the session and may fail
+  when memory is fragmented; every failure falls back to the ordinary buffer and says why in
+  `qemu.err.log`. Such a buffer has no guard pages between the code regions. **Unmeasured**: the
+  test PC's account does not hold that right, so only the fallback was exercised here. See
+  [the command line](docs/command-line.md).
 
 ## 0.5.32 — 2026-12-12
 
