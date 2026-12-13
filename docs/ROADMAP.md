@@ -16,7 +16,7 @@ games follow, unchanged in content.
 Each milestone below is a version with a goal, a way to tell it is done, and a list of open
 tasks. Dates are not promised. Tick marks show what is done.
 
-## Where it stands (0.5.35, 2026-12-13)
+## Where it stands (0.5.36, 2026-12-13)
 
 What there is now, beside the numbers below (which are from 0.5.10 and were not measured again):
 
@@ -139,7 +139,7 @@ speed and games.
 | 0.5.33 | Switches for faults we cannot reproduce (released) | `VPHONE_VK_WITHHOLD=GraphicsPipelineLibrary` makes render pipelines whole instead of linked from libraries, for the AMD crash reports in issue 12; `VPHONE_LARGE_PAGES=1` asks for the translated-code buffer in large pages, from a reader's patch. Both off by default; the second is unmeasured here |
 | 0.5.34 | AMD Radeon RX 9000 without maximal reconvergence (released) | Those cards are also made without `ShaderMaximalReconvergence` and `ShaderQuadControl`; a reporter with an RX 9070 reached the Home Screen with them withheld by hand, where the driver's shader compiler had faulted on iOS's blur shaders. Which of the three it mishandles is not known |
 | 0.5.35 | AMD's own driver draws; the DFU waits loop (released) | A contributor's change for AMD's proprietary Windows driver (colour outputs with 32-bit lanes, `half` rounding in the other form) takes iOS from a black screen to a correct picture on a Radeon RX 5600 XT; no AMD card was run here. The maker's two waits for the phone to switch out of DFU mode loop to their deadline, in a new WSL tools archive |
-| 0.5.36 | First start and making a phone (planned) | The reports from people who never reach a Home Screen: issues 38 and 39 wait on their reporters to say whether 0.5.21 got them through, issues 5 and 13 on their reporters' logs. With it, the dependency fixes found on 2026-12-12: usbmuxd at upstream's `78a75a3`, linux-apfs-rw with 21 of upstream's 23 new commits (without the flush on every commit), three vphone-cli fixes ported by hand, and Vulkan device-fault reports in the crash record. Outside the build: ask the AMD reporters whether 0.5.35 answers issues 12, 42 and 46 |
+| 0.5.36 | Making a phone works again (released) | Since 0.5.32 the OpenGL ES kernel patch also went into the SSH ramdisk's kernel, and every new phone stopped at the ramdisk; the key now goes in at the first start. With it: usbmuxd at upstream's `78a75a3`, linux-apfs-rw with 21 of upstream's 23 new commits (without the flush on every commit), two vphone-cli fixes ported by hand (the third did not apply to 2.17.1), the driver's fault report when the device is lost, two swapchain fixes. Issues 38, 39, 5 and 13 still wait on their reporters |
 | 0.5.37 | A safe mode and a smoke test (candidates) | A start that withholds a conservative set of Vulkan features without the user knowing any variable name, so a crashing first start still shows something and leaves a usable log; and a command that boots the phone, opens three known apps and records pictures, frame rates and the log, in place of checking a release by hand |
 | Then | OpenGL ES: ETPad's light maps and Phira's letters | The two drawing faults that reproduce on the test PC. Ranked after the first-start work on 2026-12-12 |
 | Later 0.5.x | More apps | A larger set of unencrypted `.ipa` files is tested and published |
@@ -1038,6 +1038,10 @@ see a frame, which weighs more than a wall drawn wrong for someone already playi
       could end a restore. Fixed, with a test, and released in 0.5.35's tools archive.
       Issues 5 and 13 are single reports of a failed first start and need their reporters' logs
       before anything can be done.
+      Making a phone from scratch on 2026-12-13 found the larger fault: from the 0.5.32 tools
+      archive on, the OpenGL ES kernel patch kept the SSH ramdisk's USB device from appearing,
+      so no new phone could be made. Fixed in 0.5.36 (the key goes in at the first start) and an
+      iPhone 16 was made and started with it; other models were not made again.
 - [ ] A safe mode, a candidate for 0.5.37. A start that withholds a conservative set of Vulkan
       features and says so in the log, reached without reading any documentation, so that a first
       start which crashes on an untested card still puts something on screen and leaves a log

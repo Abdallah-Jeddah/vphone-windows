@@ -18,7 +18,7 @@ rendered by the host GPU.
   <sub>iPhone 16 (top) and iPhone Duo, folded and unfolded (bottom). <a href="https://atomsprout.com/vphone-windows/">More on the site</a>.</sub>
 </p>
 
-> **Status: 0.5.35 (2026-12-13), early proof of feasibility.** It boots and is usable on one machine. There is
+> **Status: 0.5.36 (2026-12-13), early proof of feasibility.** It boots and is usable on one machine. There is
 > an installer for the emulator, but you still make the phone image yourself. It is not fast and
 > has had only a few hours of testing. See [What works](#what-works) and
 > [Known limits](#known-limits) before expecting anything.
@@ -463,6 +463,12 @@ The plan, with what is realistic and the open tasks for each version, is in
   measured on an RX 5600 XT. No AMD card was run here, and other AMD cards are unmeasured. The
   maker's waits for the phone to leave DFU mode now loop to their deadline instead of ending on
   the first device event (a new WSL tools archive).
+- **0.5.36, done:** making a phone works again. Since 0.5.32 the maker's OpenGL ES kernel
+  patch also went into the kernel of the SSH ramdisk it starts, and every new phone stopped there
+  after 30 minutes. The key now goes into the installed kernel at the phone's first start
+  (OpenGL ES works from the second start). Also: usbmuxd and the APFS driver at newer upstream
+  fixes, two vphone-cli fixes ported, the graphics driver's own fault report in the log when the
+  device is lost. An iPhone 16 was made and started on the test machine; no other model was made.
 - **Next:** the noise on AMD cards, when reporters' tries show the cause. The running-speed step
   that was planned (registers kept in x86 registers) was measured before it was built and would give
   at most 4% to 6%, so it was not built; see the roadmap. iPad mini and more apps follow in a
