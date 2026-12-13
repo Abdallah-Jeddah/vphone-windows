@@ -19,8 +19,8 @@ vphone-linux, which makes the phone in WSL, is not a submodule. Since 2026-12-09
 
 
 
-Since 0.5.33 and not yet released, metal2vulkan is pinned at `085b061`, "Radeon RX 9000: also
-without maximal reconvergence and quad control": those cards are made without
+For 0.5.34 (2026-12-12), metal2vulkan is pinned at `085b061`, "Radeon RX 9000: also without
+maximal reconvergence and quad control": those cards are made without
 `ShaderMaximalReconvergence` and `ShaderQuadControl` as well, where the variable says nothing. Its
 test passes in WSL. The `metal2vulkan-runtime` library suite has failures that are there without
 this change as well (eight before it, six with it, out of about 1310, in `image_plan`, `exit_guard`,

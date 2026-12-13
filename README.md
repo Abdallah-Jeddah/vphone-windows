@@ -18,7 +18,7 @@ rendered by the host GPU.
   <sub>iPhone 16 (top) and iPhone Duo, folded and unfolded (bottom). <a href="https://atomsprout.com/vphone-windows/">More on the site</a>.</sub>
 </p>
 
-> **Status: 0.5.33 (2026-12-12), early proof of feasibility.** It boots and is usable on one machine. There is
+> **Status: 0.5.34 (2026-12-12), early proof of feasibility.** It boots and is usable on one machine. There is
 > an installer for the emulator, but you still make the phone image yourself. It is not fast and
 > has had only a few hours of testing. See [What works](#what-works) and
 > [Known limits](#known-limits) before expecting anything.
@@ -452,6 +452,11 @@ The plan, with what is realistic and the open tasks for each version, is in
   linked, for the AMD crash reports, and `VPHONE_LARGE_PAGES=1` asks for the translated-code
   buffer in large pages. Neither is a fix and the second is unmeasured; see
   [the command line](docs/command-line.md).
+- **0.5.34, done:** AMD Radeon RX 9000 cards are made without maximal reconvergence and quad
+  control as well. A reporter whose RX 9070 crashed while the driver compiled iOS's blur
+  shaders reached the Home Screen with those withheld by hand; this makes it the default for
+  that family. **Not known**: which of the three names the driver mishandles, or how it holds
+  up in longer use.
 - **Next:** the noise on AMD cards, when reporters' tries show the cause. The running-speed step
   that was planned (registers kept in x86 registers) was measured before it was built and would give
   at most 4% to 6%, so it was not built; see the roadmap. iPad mini and more apps follow in a
