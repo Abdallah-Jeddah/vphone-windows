@@ -18,7 +18,7 @@ rendered by the host GPU.
   <sub>iPhone 16 (top) and iPhone Duo, folded and unfolded (bottom). <a href="https://atomsprout.com/vphone-windows/">More on the site</a>.</sub>
 </p>
 
-> **Status: 0.5.34 (2026-12-12), early proof of feasibility.** It boots and is usable on one machine. There is
+> **Status: 0.5.35 (2026-12-13), early proof of feasibility.** It boots and is usable on one machine. There is
 > an installer for the emulator, but you still make the phone image yourself. It is not fast and
 > has had only a few hours of testing. See [What works](#what-works) and
 > [Known limits](#known-limits) before expecting anything.
@@ -457,6 +457,12 @@ The plan, with what is realistic and the open tasks for each version, is in
   shaders reached the Home Screen with those withheld by hand; this makes it the default for
   that family. **Not known**: which of the three names the driver mishandles, or how it holds
   up in longer use.
+- **0.5.35, done:** on AMD Radeon cards under AMD's own Windows driver, iOS drew a black screen
+  and then purple glass; a contributor's change to how colour outputs and `half` rounding are
+  compiled for that driver makes the Home Screen, Settings and the glass draw as on other cards,
+  measured on an RX 5600 XT. No AMD card was run here, and other AMD cards are unmeasured. The
+  maker's waits for the phone to leave DFU mode now loop to their deadline instead of ending on
+  the first device event (a new WSL tools archive).
 - **Next:** the noise on AMD cards, when reporters' tries show the cause. The running-speed step
   that was planned (registers kept in x86 registers) was measured before it was built and would give
   at most 4% to 6%, so it was not built; see the roadmap. iPad mini and more apps follow in a

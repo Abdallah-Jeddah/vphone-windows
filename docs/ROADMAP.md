@@ -16,7 +16,7 @@ games follow, unchanged in content.
 Each milestone below is a version with a goal, a way to tell it is done, and a list of open
 tasks. Dates are not promised. Tick marks show what is done.
 
-## Where it stands (0.5.34, 2026-12-12)
+## Where it stands (0.5.35, 2026-12-13)
 
 What there is now, beside the numbers below (which are from 0.5.10 and were not measured again):
 
@@ -36,9 +36,13 @@ What there is now, beside the numbers below (which are from 0.5.10 and were not 
   **Help > Save logs for a report...** collects both (0.5.29). Tried with a crash made on purpose;
   the first real one came back the same day from a Radeon RX 9070 and showed a fault in AMD's
   driver while it compiles a compute shader. 0.5.30 adds the shader's name to the record.
-- Graphics cards: only NVIDIA is tested here. Radeon RX 9000 cards reach the Home Screen with blocks
-  of noise in the picture and can hang there; on an RX 9070 the emulator is ended by a fault inside
-  AMD's driver about 70 seconds after a start ([issue 12](https://github.com/atomsprout/vphone-windows/issues/12)).
+- Graphics cards: only NVIDIA is tested here. On Radeon RX 9000 cards a fault inside AMD's driver
+  ended the emulator about 70 seconds after a start
+  ([issue 12](https://github.com/atomsprout/vphone-windows/issues/12)); with the three features
+  withheld by hand a reporter's RX 9070 ran without it, and 0.5.34 made that the default for the
+  family; not yet confirmed on a released build. On an RX 5600 XT under AMD's own
+  driver iOS drew a black screen until 0.5.35's workarounds, measured by the contributor who
+  wrote them; other AMD cards with that driver are unmeasured.
   On an Intel card the graphics
   library works on copies of the phone's memory since 0.5.27, after a report from an Arc A770
   ([issue 40](https://github.com/atomsprout/vphone-windows/issues/40)); not run here on an Intel card.
@@ -134,8 +138,9 @@ speed and games.
 | 0.5.32 | OpenGL ES (released) | The maker adds the renderer key, existing phones have an opt-in menu item, and the host takes the renderer's shaders and depth texture; see [compatibility](compatibility.md#why-opengl-es-fails) for results and limits |
 | 0.5.33 | Switches for faults we cannot reproduce (released) | `VPHONE_VK_WITHHOLD=GraphicsPipelineLibrary` makes render pipelines whole instead of linked from libraries, for the AMD crash reports in issue 12; `VPHONE_LARGE_PAGES=1` asks for the translated-code buffer in large pages, from a reader's patch. Both off by default; the second is unmeasured here |
 | 0.5.34 | AMD Radeon RX 9000 without maximal reconvergence (released) | Those cards are also made without `ShaderMaximalReconvergence` and `ShaderQuadControl`; a reporter with an RX 9070 reached the Home Screen with them withheld by hand, where the driver's shader compiler had faulted on iOS's blur shaders. Which of the three it mishandles is not known |
-| 0.5.35 | First start and making a phone (planned) | The reports from people who never reach a Home Screen: issues 38 and 39 are ours to reproduce and fix, issues 5 and 13 wait on their reporters' logs. Alongside it, and outside the build: ask the AMD reporters whether 0.5.34 as it ships answers issues 12, 42 and 46, and ask one of them to try the three withheld names one at a time |
-| 0.5.36 | A safe mode and a smoke test (candidates) | A start that withholds a conservative set of Vulkan features without the user knowing any variable name, so a crashing first start still shows something and leaves a usable log; and a command that boots the phone, opens three known apps and records pictures, frame rates and the log, in place of checking a release by hand |
+| 0.5.35 | AMD's own driver draws; the DFU waits loop (released) | A contributor's change for AMD's proprietary Windows driver (colour outputs with 32-bit lanes, `half` rounding in the other form) takes iOS from a black screen to a correct picture on a Radeon RX 5600 XT; no AMD card was run here. The maker's two waits for the phone to switch out of DFU mode loop to their deadline, in a new WSL tools archive |
+| 0.5.36 | First start and making a phone (planned) | The reports from people who never reach a Home Screen: issues 38 and 39 wait on their reporters to say whether 0.5.21 got them through, issues 5 and 13 on their reporters' logs. With it, the dependency fixes found on 2026-12-12: usbmuxd at upstream's `78a75a3`, linux-apfs-rw with 21 of upstream's 23 new commits (without the flush on every commit), three vphone-cli fixes ported by hand, and Vulkan device-fault reports in the crash record. Outside the build: ask the AMD reporters whether 0.5.35 answers issues 12, 42 and 46 |
+| 0.5.37 | A safe mode and a smoke test (candidates) | A start that withholds a conservative set of Vulkan features without the user knowing any variable name, so a crashing first start still shows something and leaves a usable log; and a command that boots the phone, opens three known apps and records pictures, frame rates and the log, in place of checking a release by hand |
 | Then | OpenGL ES: ETPad's light maps and Phira's letters | The two drawing faults that reproduce on the test PC. Ranked after the first-start work on 2026-12-12 |
 | Later 0.5.x | More apps | A larger set of unencrypted `.ipa` files is tested and published |
 | Later | Apple TV | Experiments first; see below |
@@ -1019,34 +1024,35 @@ If it is taken up again:
       with iOS 27.0.1 was tried; iPad, iPhone Duo and other iOS versions remain unverified.
       See [compatibility](compatibility.md#every-app-again-on-0532).
 
-### Open after 0.5.34, in the order they will be done
+### Open after 0.5.35, in the order they will be done
 
 The order changed on 2026-12-12: the reports from people who cannot make or start a phone at all
 now come before the drawing faults. Someone who never reaches a Home Screen is lost before they
 see a frame, which weighs more than a wall drawn wrong for someone already playing.
 
-- [ ] First start and making a phone, planned for 0.5.35. Issues 38 (the Recovery ADD event
+- [ ] First start and making a phone, planned for 0.5.36. Issues 38 (the Recovery ADD event
       overtakes the DFU REMOVE) and 39 (no offline path for `ssh.tar.gz`) were both answered in
       0.5.21 and are open only because neither reporter has said whether their machine now gets
       through; ask them. Reading issue 38's code again found one thing 0.5.21 left: the waits
       around the switch still read the phone's state after a single event, so an unrelated event
-      could end a restore. Fixed, with a test, and it reaches users with the next tools archive.
+      could end a restore. Fixed, with a test, and released in 0.5.35's tools archive.
       Issues 5 and 13 are single reports of a failed first start and need their reporters' logs
       before anything can be done.
-- [ ] A safe mode, a candidate for 0.5.36. A start that withholds a conservative set of Vulkan
+- [ ] A safe mode, a candidate for 0.5.37. A start that withholds a conservative set of Vulkan
       features and says so in the log, reached without reading any documentation, so that a first
       start which crashes on an untested card still puts something on screen and leaves a log
       worth reading. Today the same end is reached only by knowing `VPHONE_VK_WITHHOLD` exists.
-- [ ] A smoke test, a candidate for 0.5.36. Boot, open three known apps, take pictures, record
+- [ ] A smoke test, a candidate for 0.5.37. Boot, open three known apps, take pictures, record
       frame rates and keep the log, so a release is checked by a command instead of an hour of
       driving a phone by hand. There is no automated test suite; this would be the first.
 - [ ] ETPad's light-mapped walls and ground are black (follow-up 1 above). Reproducible on the
       test PC, so it needs no reporter.
 - [ ] Phira's missing or wrong letters and sliding-panel trails (follow-up 2 above). Also
       reproducible here.
-- [ ] Ask whether 0.5.34 as it ships answers the AMD reports: issue 12 (RX 9070 and RX 9070 XT),
-      issue 46 (RX 9060 XT) and issue 42. All three are the 0x75xx family the new default covers,
-      but none has been confirmed on the released build. Costs a comment each, not a release.
+- [ ] Ask whether 0.5.35 as it ships answers the AMD reports: issue 12 (RX 9070 and RX 9070 XT),
+      issue 46 (RX 9060 XT) and issue 42. All three are the 0x75xx family 0.5.34's default covers,
+      and from 0.5.35 the same cards also take the two workarounds for AMD's proprietary driver;
+      that pairing is unmeasured. Costs a comment each, not a release.
 - [ ] Cut the RX 9000 list to what the driver really mishandles. 0.5.34 withholds
       `ShaderMaximalReconvergence` and `ShaderQuadControl` together because one requires the
       other, and `DynamicRenderingLocalRead` beside them. Which of the three the fault is in is

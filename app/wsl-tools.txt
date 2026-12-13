@@ -1,3 +1,3 @@
-url=https://github.com/atomsprout/vphone-windows/releases/download/v0.5.32/vphone-wsl-tools-x86_64.tar.zst
-sha256=c154b536a66fd4907b5cf6e92add98a875990e911431348043efb30fbc8400e2
-commit=d8d72b09beb567b4254894db76b9d1f4f46302be
+url=https://github.com/atomsprout/vphone-windows/releases/download/v0.5.35/vphone-wsl-tools-x86_64.tar.zst
+sha256=77dd54ec552b5a3ae10437c4e1e8a1e20d9590c99cf88d83598eafa0b8ca8cd7
+commit=3c8445320e8b1dec6b8829fc342df468426bde6d
