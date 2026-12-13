@@ -22,10 +22,39 @@ Run launcher commands from the installed app folder, or prefix them with `app\` 
 | `-Qemu <exe>` | Select a custom or debug QEMU executable |
 | `-AllCores` | Disable default performance-core pinning, in the launcher and in QEMU (sets `VPHONE_CPUS=all`) |
 | `-Smp 6` / `-Smp 4` | Set the number of guest CPUs. Without it the default is eight, or fewer when the PC has fewer: never more than the physical cores the guest CPUs run on (from 0.5.12; the performance cores of a hybrid CPU, otherwise all cores) and never more than their threads, and never fewer than two. `VPHONE_SMP_CORES=0` in the environment turns the physical-core limit off |
+| `-Safe` | Start the phone in safe mode for this start only (from 0.5.37; see [Safe mode](#safe-mode)) |
 | `-Export <file.zip>` | Export the selected stopped phone to a new ZIP; does not boot it |
 | `-Stop` | Shut the phone down cleanly |
 
 The installed copy keeps its list of phones in `%APPDATA%\vphone-windows\phones.txt` and the last one used in `vm-folder.txt` there. `-VM` adds a phone to the list; without `-VM` and `-Gui`, the last one used is started. Non-hybrid CPUs, multiple processor groups and detection failures keep the existing affinity. See the [launcher source](https://github.com/atomsprout/vphone-windows/blob/main/app/vphone.ps1) for the full parameter list.
+
+### Safe mode
+
+From 0.5.37, `-Safe`, or the Start menu shortcut **vphone-windows (safe mode)**, starts the phone
+with the graphics settings that have helped on PCs where it did not start or crashed. Safe mode
+replaces three variables for that start, whatever they were set to:
+
+| Variable | In safe mode |
+|---|---|
+| `VPHONE_VK_WITHHOLD` | `DynamicRenderingLocalRead`, `ShaderMaximalReconvergence`, `ShaderQuadControl` and their two extensions, `AttachmentFeedbackLoopLayout` and `GraphicsPipelineLibrary`: every name in [Graphics features](#graphics-features-the-device-enables-line-and-vphone_vk_withhold) |
+| `VPHONE_PIXEL_INTERLOCK` | `0` |
+| `VPHONE_HOST_MEMORY` | `copy` |
+
+The window's title says `vphone-windows (safe mode)`, and `qemu.err.log` lists the features that were
+left out. The phone is slower in safe mode, most of all in games. It changes nothing in the phone
+folder, and the next start without `-Safe` uses the usual settings again.
+
+When the last start of a phone ended in a crash (its log has a `vphone: crash:` record), starting
+it from a shortcut asks whether to use safe mode this time.
+
+Safe mode only changes the graphics. A phone that stops for another reason, such as too little
+memory or a damaged phone folder, stops in safe mode too. Checked on 2026-12-13 on the NVIDIA test machine (RTX 4080 SUPER, an
+iPhone 16 with iOS 27.0.1: Settings and Safari opened); no AMD or Intel card has been tried in
+safe mode. The crash question was not seen, because no crash was produced for it.
+
+```powershell
+.\vphone.cmd -VM "C:\vphone\ios27" -Safe
+```
 
 ### Graphics memory: `VPHONE_HOST_MEMORY`
 
@@ -382,6 +411,7 @@ Battery state is set through QEMU's control socket: `qom-set /machine/battery ch
 - [tools/translation-test](https://github.com/atomsprout/vphone-windows/blob/main/tools/translation-test/run.sh): run random ARM64 code with translation options off and on and compare the results.
 - [tools/thread-cpu.ps1](https://github.com/atomsprout/vphone-windows/blob/main/tools/thread-cpu.ps1): host CPU time by QEMU thread name.
 - [tools/try-app.py](https://github.com/atomsprout/vphone-windows/blob/main/tools/try-app.py): install, open and observe an app.
+- [tools/smoke.py](https://github.com/atomsprout/vphone-windows/blob/main/tools/smoke.py): start a phone, open Settings and Safari (or the apps given), shut it down from inside iOS, and report crash or refused lines in the log; exits 1 on a failure (from 0.5.37).
 - [tools/crash-summary.py](https://github.com/atomsprout/vphone-windows/blob/main/tools/crash-summary.py): list or summarize crash reports. See [Compatibility](compatibility.md).
 - [tools/crash-report.py](https://github.com/atomsprout/vphone-windows/blob/main/tools/crash-report.py): read an emulator crash record or dump file and name the emulator's own frames.
 

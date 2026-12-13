@@ -80,6 +80,7 @@ Section "Install"
   CreateDirectory "$SMPROGRAMS\${APP}"
   CreateShortcut "$SMPROGRAMS\${APP}\${APP}.lnk" "${PS}" '${PSARGS} "$INSTDIR\vphone.ps1" -Gui' "$INSTDIR\vphone.ico" 0
   CreateShortcut "$SMPROGRAMS\${APP}\Phones.lnk" "${PS}" '${PSARGS} "$INSTDIR\vphone.ps1" -Gui -ChooseVM' "$INSTDIR\vphone.ico" 0
+  CreateShortcut "$SMPROGRAMS\${APP}\${APP} (safe mode).lnk" "${PS}" '${PSARGS} "$INSTDIR\vphone.ps1" -Gui -Safe' "$INSTDIR\vphone.ico" 0
   Delete "$SMPROGRAMS\${APP}\Choose VM folder.lnk"
   CreateShortcut "$SMPROGRAMS\${APP}\README.lnk" "$INSTDIR\README.txt"
   CreateShortcut "$SMPROGRAMS\${APP}\Uninstall.lnk" "$INSTDIR\uninstall.exe"

@@ -3,6 +3,9 @@
 #   powershell -ExecutionPolicy Bypass -File app\vphone.ps1 [-VM <folder>] [-Qmp 4455]
 # Hybrid processors use performance cores by default; -AllCores disables this pinning.
 # -Smp defaults to 8, or to the number of host threads QEMU may use when that is lower.
+# -Safe starts the phone in safe mode: its graphics leave out the features that drivers have
+# mishandled, and the graphics card works on copies of the phone's memory. Slower; for a PC where
+# the phone does not start or crashes.
 param(
     [string]$VM   = (Join-Path $PSScriptRoot '..\_work\vm-ios27'),
     [string]$Qemu = (Join-Path $PSScriptRoot '..\_work\out\qemu-release\qemu-system-aarch64.exe'),
@@ -12,7 +15,7 @@ param(
     [int]$Vsock = 4456, [switch]$Stop, [switch]$NoBar, [string[]]$Extra = @(),
     # -Gui: started from a shortcut, so report through dialogs instead of a console.
     # -ChooseVM: show the list of phones even when there is only one (installed copy only).
-    [switch]$Gui, [switch]$ChooseVM, [switch]$AllCores, [string]$Export
+    [switch]$Gui, [switch]$ChooseVM, [switch]$AllCores, [string]$Export, [switch]$Safe
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'vphone-transfer-ui.ps1')
@@ -561,6 +564,12 @@ try {
     $oldLog = Join-Path $VM 'qemu.err.log'
     if ((Test-Path -LiteralPath $oldLog) -and (Select-String -LiteralPath $oldLog -Pattern 'vphone: crash: exception' -SimpleMatch -Quiet)) {
         Copy-Item -LiteralPath $oldLog -Destination (Join-Path $VM 'qemu.err.crash.log') -Force
+        # Offered, not chosen: the crash may have had nothing to do with the graphics.
+        if ($Gui -and -not $Safe) {
+            Add-Type -AssemblyName System.Windows.Forms
+            $answer = [Windows.Forms.MessageBox]::Show("The last start of this phone ended in a crash. Its log is kept as qemu.err.crash.log in the phone folder.`n`nStart it in safe mode this time? Safe mode leaves out the graphics features that drivers have mishandled and is slower. Safe mode lasts for this start only.", 'vphone-windows', 'YesNo', 'Question')
+            if ($answer -eq 'Yes') { $Safe = $true }
+        }
     }
     Get-ChildItem -LiteralPath $VM -Filter 'crash-*.dmp' -File | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 |
         ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force }
@@ -576,6 +585,16 @@ if (-not $env:VPHONE_PIXEL_INTERLOCK) {
         $cards = @(Get-CimInstance Win32_VideoController -ErrorAction Stop | ForEach-Object { [string]$_.Name })
         if (($cards -match 'AMD|Radeon') -and -not ($cards -match 'NVIDIA')) { $env:VPHONE_PIXEL_INTERLOCK = '0' }
     } catch { }
+}
+
+# Safe mode: every graphics feature that a driver has been seen to mishandle is left out (the list of
+# docs/command-line.md, "Graphics features"), the pixel interlock is off, and the graphics card works
+# on copies of the phone's memory. It replaces those three variables for this start.
+if ($Safe) {
+    $env:VPHONE_VK_WITHHOLD = 'DynamicRenderingLocalRead,ShaderMaximalReconvergence,ShaderQuadControl,KhrShaderMaximalReconvergence,KhrShaderQuadControl,AttachmentFeedbackLoopLayout,GraphicsPipelineLibrary'
+    $env:VPHONE_PIXEL_INTERLOCK = '0'
+    $env:VPHONE_HOST_MEMORY = 'copy'
+    $env:REIMS_VGPU_WINDOW_TITLE = 'vphone-windows (safe mode)'
 }
 
 # The performance-core threads of a hybrid CPU as an affinity mask, 0 where pinning does not

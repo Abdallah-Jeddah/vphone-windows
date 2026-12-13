@@ -37,6 +37,11 @@ Since 0.5.30, when the fault is inside the graphics driver while it compiles a c
 line before the record, `metal2vulkan: an exception ... while the driver was making a compute
 pipeline: function ...`, names the shader's function. It is a name and a few numbers, not the shader.
 
+Since 0.5.37, a phone that crashed can be started in safe mode: the next start from a shortcut asks,
+and the Start menu has **vphone-windows (safe mode)**. Safe mode leaves out the graphics features
+that drivers have mishandled and is slower; it lasts for one start. If the phone runs in safe mode
+and not without it, say so in the report. Details: [Safe mode](../command-line.md#safe-mode).
+
 | The last line says | What it means |
 |---|---|
 | `display.buffer.null_contents` | A fault up to 0.5.4: memory at a low address, which Windows may hand out, was taken for an error. Install 0.5.5 or later. On older versions it happens when **High-entropy ASLR** is off in Windows Security under **App & browser control > Exploit protection settings**; its normal setting is on. |
