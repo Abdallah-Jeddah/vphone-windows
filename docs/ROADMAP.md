@@ -1006,7 +1006,8 @@ If it is taken up again:
       down and start it again after applying the change. See
       [compatibility.md](compatibility.md#why-opengl-es-fails) for results and limits.
 - [ ] OpenGL ES follow-up, in this order: (1) ETPad's world is almost black in a practice
-      round (Goldrush, 2026-12-12, 0.5.32) while its menus, heads-up display and weapon draw
+      round (Goldrush and Oasis, 2026-12-12, 0.5.32: walls and ground are flat black, the
+      surfaces lit by light maps) while its menus, heads-up display and weapon draw
       and the round plays at 32 to 45 frames/s: the first 3D shooter that reaches play, so the
       first thing to look into; (2) Phira's missing or wrong letters and sliding-panel trails;
       (3) AMD and Intel GPUs, and play beyond first screens in the other apps. Only iPhone 16
