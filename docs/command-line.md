@@ -180,8 +180,21 @@ without it, so older cards keep it. Setting the variable replaces the list; this
 $env:VPHONE_VK_WITHHOLD = 'none'
 ```
 
+From 0.5.33 the variable also takes one name that the `device enables` line does not print,
+`GraphicsPipelineLibrary`: the phone's render pipelines are normally linked from graphics pipeline
+libraries, which is fast, and with this name each one is made whole instead. A line in the log says
+so. It is for the AMD reports in issue 12, where the emulator faults inside `amdvlk64.dll` while
+the driver links such a pipeline; it is a way to find out whether linking is what breaks the phone,
+not a fix.
+
+```powershell
+$env:VPHONE_VK_WITHHOLD = 'GraphicsPipelineLibrary'
+```
+
 Not checked here: any AMD card. On the NVIDIA test machine the phone starts as before without the
-variable, with a name in it and with `none`.
+variable, with a name in it and with `none`. With `GraphicsPipelineLibrary` set there, ClassiCube's
+world drew at 107 to 114 frames per second against 115 to 120 without it (2026-12-12, RTX 4080
+SUPER, iPhone 16 with iOS 27.0.1).
 
 Leaving out a feature that another one needs stops the start with
 `MTLCreateSystemDefaultDevice(): the Vulkan runtime refused it`; take that name out again. Run on

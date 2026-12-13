@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added
+
+- `VPHONE_VK_WITHHOLD` takes one more name, `GraphicsPipelineLibrary`: the render pipelines are
+  then made whole instead of linked from graphics pipeline libraries, and a line in the log says
+  so. For the AMD reports in
+  [issue 12](https://github.com/atomsprout/vphone-windows/issues/12), where the emulator faults
+  inside `amdvlk64.dll` while the driver links such a pipeline on a Radeon RX 9000 card with
+  driver 26.11.2. This is a way to find out whether linking is what breaks those PCs, not a fix.
+  On the NVIDIA test PC with the name set, ClassiCube's world drew at 107 to 114 frames per second
+  against 115 to 120 without it. **Not checked**: any AMD card.
+
 ## 0.5.32 — 2026-12-12
 
 ### Added
