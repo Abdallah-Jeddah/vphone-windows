@@ -136,7 +136,7 @@ for the memory cost and test conditions.
 
 ### Large pages for the code buffer: `VPHONE_LARGE_PAGES`
 
-Unreleased. The processor keeps a small table of address translations. A code buffer of several
+Since 0.5.33. The processor keeps a small table of address translations. A code buffer of several
 GB in ordinary 4 KiB pages needs far more entries than that table holds, and the suggestion is
 that 2 MiB pages would make running translated code faster. `VPHONE_LARGE_PAGES=1` asks for the
 buffer in large pages:

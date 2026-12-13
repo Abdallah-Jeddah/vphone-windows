@@ -19,10 +19,10 @@ vphone-linux, which makes the phone in WSL, is not a submodule. Since 2026-12-09
 
 
 
-Since 0.5.32 and not yet released, metal2vulkan is pinned at `ae82a16`, "VPHONE_VK_WITHHOLD can
-also take the pipeline-library route away", and qemu-vphone at `43f3f0a`, "A code buffer in large
-pages, asked for by VPHONE_LARGE_PAGES". Both are switches for finding faults on PCs we cannot
-test on; both are off unless the variable names them.
+For 0.5.33 (2026-12-12), metal2vulkan is pinned at `ae82a16`, "VPHONE_VK_WITHHOLD can also take
+the pipeline-library route away", and qemu-vphone at `43f3f0a`, "A code buffer in large pages,
+asked for by VPHONE_LARGE_PAGES". Both are switches for finding faults on PCs we cannot test on;
+both are off unless the variable names them. reims-vgpu is unchanged.
 
 For 0.5.32 (2026-12-12), metal2vulkan is pinned at `0e33e3d`,
 "Take the shaders of Apple's OpenGL ES renderer". It takes the renderer's ES 2/3 and ES 1

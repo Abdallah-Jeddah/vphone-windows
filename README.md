@@ -18,7 +18,7 @@ rendered by the host GPU.
   <sub>iPhone 16 (top) and iPhone Duo, folded and unfolded (bottom). <a href="https://atomsprout.com/vphone-windows/">More on the site</a>.</sub>
 </p>
 
-> **Status: 0.5.32 (2026-12-12), early proof of feasibility.** It boots and is usable on one machine. There is
+> **Status: 0.5.33 (2026-12-12), early proof of feasibility.** It boots and is usable on one machine. There is
 > an installer for the emulator, but you still make the phone image yourself. It is not fast and
 > has had only a few hours of testing. See [What works](#what-works) and
 > [Known limits](#known-limits) before expecting anything.
@@ -447,6 +447,11 @@ The plan, with what is realistic and the open tasks for each version, is in
 - **0.5.32, done:** OpenGL ES renderer key, depth texture and shader support; existing phones
   can turn it on with **Phone > Turn on OpenGL ES...**, then shut down and start again.
   [Compatibility](docs/compatibility.md#why-opengl-es-fails) records the checks and limits.
+- **0.5.33, done:** two switches for finding faults on PCs we cannot test on, both off unless
+  set: `VPHONE_VK_WITHHOLD=GraphicsPipelineLibrary` makes render pipelines whole instead of
+  linked, for the AMD crash reports, and `VPHONE_LARGE_PAGES=1` asks for the translated-code
+  buffer in large pages. Neither is a fix and the second is unmeasured; see
+  [the command line](docs/command-line.md).
 - **Next:** the noise on AMD cards, when reporters' tries show the cause. The running-speed step
   that was planned (registers kept in x86 registers) was measured before it was built and would give
   at most 4% to 6%, so it was not built; see the roadmap. iPad mini and more apps follow in a
