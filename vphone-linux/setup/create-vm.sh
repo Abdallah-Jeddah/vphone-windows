@@ -581,6 +581,13 @@ if done_step gpu-driver && ! done_step prepare && ! find_gpu_bundle >/dev/null; 
   [ "$DRY" = 1 ] || { grep -vx gpu-driver "$STATE" > "$STATE.new" || true; mv "$STATE.new" "$STATE"; }
 fi
 step gpu-driver do_gpu_driver
+# A tree patched by the tools of 0.5.32 to 0.5.35 has the OpenGL ES key in the SSH ramdisk's kernel
+# (defer_gles), and the cfw step cannot get past the ramdisk with it: prepare, patch and restore again.
+if done_step patch && ! done_step cfw && [ ! -e "$VM/.opengles-pending" ] &&
+   { [ ! -e "$VM/PatchSelection.plist" ] || [ "$(grep -c '<string>' "$VM/PatchSelection.plist")" = 1 ]; }; then
+  log "  the firmware was patched with the OpenGL ES key in the SSH ramdisk's kernel: preparing it again"
+  [ "$DRY" = 1 ] || { grep -vxE 'prepare|patch|restore' "$STATE" > "$STATE.new" || true; mv "$STATE.new" "$STATE"; }
+fi
 step prepare  do_prepare
 # A failed patch leaves the tree part patched: prepare runs again before the next patch.
 if ! done_step patch && done_step prepare && [ -e "$VM/.patch-started" ]; then

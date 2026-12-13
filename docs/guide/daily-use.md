@@ -44,7 +44,8 @@ Auto-lock writes the phone setting and takes effect within about 20 seconds. Sou
 
 Screenshots go into `vphone` inside your Windows Pictures folder. Names use `vphone-yyyyMMdd-HHmmss.jpg`. The status bar reports **Saved NAME (Phone > Open screenshot folder)**. Use **Open screenshot folder** to find the actual directory, including when Windows redirects Pictures.
 
-**Phone > Turn on OpenGL ES...** changes nothing unless you choose it. It keeps the original
+**Phone > Turn on OpenGL ES...** changes nothing unless you choose it. (A phone made with the
+0.5.36 tools archive or later gets the same change once, by itself, at its first start.) It keeps the original
 kernel on the phone as `kernelcache.before-opengles`; there is no undo menu. The command-line
 form was verified on 2026-12-12 on an iPhone 16 with iOS 27.0.1; the menu itself was not clicked.
 See [Compatibility](../compatibility.md#why-opengl-es-fails) for the operation and testing limits.

@@ -205,9 +205,19 @@ Only unencrypted `.ipa` files work. From 0.5.32 tested OpenGL ES apps draw, with
 ## An OpenGL ES app stays black or ends at once
 
 On a phone made before 0.5.32, while it is running, choose **Phone > Turn on OpenGL ES...**
-and answer Yes. Shut the phone down and start it again. New phones made with the 0.5.32
-archive need no action. See [Compatibility](../compatibility.md#why-opengl-es-fails) for
+and answer Yes. Shut the phone down and start it again. A phone made with the 0.5.36 tools
+archive or later gets the same change by itself at its first start (the window's status bar says
+`OpenGL ES is on from the next start of this phone`); OpenGL ES works from its second start. See [Compatibility](../compatibility.md#why-opengl-es-fails) for
 what was checked and what remains open.
+
+## The maker stops with "the SSH ramdisk did not answer in 30 min"
+
+With the tools archives of 0.5.32 to 0.5.35 this happened to every new phone: the kernel patch
+that gives the phone OpenGL ES also went into the kernel the SSH ramdisk starts, and with it the
+ramdisk never showed its USB device. The log shows `waiting for the next stage's device` in
+`.runs-sshrd/usbip.log` and `USB init done` in the ramdisk's serial log. Install 0.5.36 or later
+and run the maker again with the same choices: it prepares and patches the firmware again without
+that key and installs iOS again. The firmware already downloaded is reused.
 
 ## The maker cannot create vphone-make
 

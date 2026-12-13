@@ -209,7 +209,12 @@ Three causes were found on 2026-12-12. Release 0.5.32 fixes all three:
    along with their compile options, maths functions, fragment discard and interpolation
    marks on vertex outputs. OpenGL ES then follows the same Metal-to-Vulkan path.
 
-New phones made with the 0.5.32 archive need no action. For a phone made before 0.5.32,
+A phone made with the 0.5.36 tools archive or later gets the key at its first start: the maker
+leaves it out of the kernel, because with it the SSH ramdisk that the maker starts never shows its
+USB device, and the window adds it through the control service as the menu below does. OpenGL ES
+works from the phone's second start (checked on 2026-12-13: a new iPhone 16 with iOS 27.0.1, iDOS
+drew its `C:\>` prompt). The 0.5.32 to 0.5.35 tools archives put the key in the kernel while making
+the phone and stopped at the SSH ramdisk. For a phone made before 0.5.32,
 start it and choose **Phone > Turn on OpenGL ES...** (below Jailbreak), then answer Yes
 in the **OpenGL ES** box. Shut the phone down and start it again. Nothing changes unless
 you choose this. The command-line form is `vphone-ctl.ps1 -OpenGLES`; see
