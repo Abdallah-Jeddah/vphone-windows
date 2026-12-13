@@ -17,6 +17,21 @@
   out: upstream's flush of the disk on every transaction, which its author describes as a large
   slowdown, and the build fix that only that flush needed. The module was built for WSL's
   6.18.58.1 kernel.
+- Two fixes from vphone-cli after 2.17.1, ported into the maker by hand. Apps whose code is in
+  Apple's trust cache and in ours keep Apple's flags, which development-signed apps need to launch
+  (upstream `f086cada`). iOS 27 saves app snapshots, such as the cards of the app switcher, in an
+  LZ4 compression that the phone's cloudOS 26 kernel cannot read; a new patch, on by default, has it
+  use LZVN instead (upstream `e42f123d`). Neither has been seen to change anything on a phone here
+  yet.
+- When the graphics card's device is lost, the emulator's log now has the driver's own report of
+  the fault, in lines that begin with `metal2vulkan: device lost:`, on a card whose driver offers
+  one (`VK_EXT_device_fault`). `tools/crash-report.py` shows them. No device loss was produced to
+  see one.
+- The window keeps drawing after a failed swapchain remake (for example while minimized) instead of
+  keeping its last frame for good, and makes no more swapchain calls once the device is lost
+  (ported from upstream reims-vgpu). Not reproduced here.
+- A fragment input marked both centre-sampled and flat is now read as flat, as Metal does (ported
+  from upstream metal2vulkan). No app here is known to use it.
 
 ## 0.5.35 — 2026-12-13
 

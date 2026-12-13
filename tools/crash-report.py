@@ -76,7 +76,8 @@ def names(exe, symbolizer, offsets):
 def read_log(path, exe, symbolizer):
     with open(path, encoding='utf-8', errors='replace') as handle:
         lines = [line.rstrip('\n') for line in handle if 'vphone: crash:' in line
-                 or 'metal2vulkan: an exception' in line]
+                 or 'metal2vulkan: an exception' in line
+                 or 'metal2vulkan: device lost:' in line]
     if not lines:
         print('No line with "vphone: crash:" in', path)
         return 1
