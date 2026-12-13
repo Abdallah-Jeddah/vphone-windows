@@ -34,6 +34,7 @@ extension FirmwareGuestSystemPatchSet {
                     """,
                 target: .prebootDeviceTree,
             ))
+        manifest.patches.append(afscLZ4FallbackDeclaration)  // FirmwareAFSCLZ4FallbackPatchSet.swift
         return manifest
     }()
 

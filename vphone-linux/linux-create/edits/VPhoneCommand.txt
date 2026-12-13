@@ -19,3 +19,6 @@ Firmware/VPhoneCustomFirmwareInstaller.swift	s/private func configuredGuestDevic
 Firmware/VPhoneCustomFirmwareInstaller.swift	s/private func guestDevice/func guestDevice/
 Firmware/VPhoneCustomFirmwareInstaller.swift	s/private func stageBoardDeviceTree/func stageBoardDeviceTree/
 Host/VPhoneHostAutomationProbe.swift	/var noSigPipe/,/^        \}$/d
+# Upstream e42f123d (after 2.17.1): register cfw patch-afsc-lz4-fallback, defined in the overlay
+# Firmware/VPhoneCustomFirmwarePatchAFSCLZ4FallbackCommand.swift.
+Firmware/VPhoneCustomFirmwareDyldSharedCacheVerbsCommand.swift	s/^( *)VPhoneCustomFirmwarePatchTextRecognitionANECommand\.self,$/&\n\1VPhoneCustomFirmwarePatchAFSCLZ4FallbackCommand.self,/

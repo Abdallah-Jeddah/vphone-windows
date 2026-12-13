@@ -9,3 +9,8 @@ PatchSets/FirmwareGuestSystemPatchSet.swift	s/public static let prebootRepairs:/
 # image, 7.8 GiB for iOS 26.6.2) with macOS's /usr/bin/aea only to hash it, and fails on Linux.
 # Nothing rewrites an AEA component, so its manifest digest is kept instead.
 Manifest/ManifestHashPatcher.swift	s#^( *)if try Self\.isAEA\(componentURL\) \{$#&\n\1    // Without /usr/bin/aea (Linux), keep the digest the manifest already has: no\n\1    // patch rewrites an AEA-wrapped component, so it still describes the image.\n\1    if dict["Digest"] is Data, !FileManager.default.isExecutableFile(atPath: "/usr/bin/aea") {\n\1        newBuildIdentityManifest[comp] = dict\n\1        continue\n\1    }#
+# Upstream f086cada (after 2.17.1): merge Apple's trust cache flags into entries with the same
+# CDHash, so amfid's scan duplicate keeps CS_TRUST_CACHE_AMFID (0x01) and development-signed apps launch.
+Binary/TrustCache.swift	s/^( *)var categories: \[Data: UInt8\] = \[:\]$/&\n\1var originalFlags: [Data: UInt8] = [:]/
+Binary/TrustCache.swift	s/^( *)for entry in original\.entries where categories\[entry\.cdHash\] == nil \{$/\1for entry in original.entries {\n\1    originalFlags[entry.cdHash, default: 0] |= entry.flags\n\1    guard categories[entry.cdHash] == nil else { continue }/
+Binary/TrustCache.swift	s/^( *)entry\.constraintCategory = category\(entry\.cdHash\)$/&\n\1if let preserved = originalFlags[entry.cdHash] { entry.flags |= preserved }/
