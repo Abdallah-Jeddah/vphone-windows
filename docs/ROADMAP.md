@@ -1005,9 +1005,13 @@ If it is taken up again:
       takes Apple's OpenGL ES shaders and the renderer's depth texture. Shut an existing phone
       down and start it again after applying the change. See
       [compatibility.md](compatibility.md#why-opengl-es-fails) for results and limits.
-- [ ] OpenGL ES follow-up: Phira's missing or wrong letters and sliding-panel trails; AMD and
-      Intel GPUs; games in play beyond ClassiCube's generated world. Only iPhone 16 with
-      iOS 27.0.1 was tried; iPad, iPhone Duo and other iOS versions remain unverified.
+- [ ] OpenGL ES follow-up, in this order: (1) ETPad's world is almost black in a practice
+      round (Goldrush, 2026-12-12, 0.5.32) while its menus, heads-up display and weapon draw
+      and the round plays at 32 to 45 frames/s: the first 3D shooter that reaches play, so the
+      first thing to look into; (2) Phira's missing or wrong letters and sliding-panel trails;
+      (3) AMD and Intel GPUs, and play beyond first screens in the other apps. Only iPhone 16
+      with iOS 27.0.1 was tried; iPad, iPhone Duo and other iOS versions remain unverified.
+      See [compatibility](compatibility.md#every-app-again-on-0532).
 
 ## Alongside these versions
 

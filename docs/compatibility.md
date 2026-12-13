@@ -25,7 +25,7 @@ minutes. No AMD or Intel GPU, iPad, iPhone Duo or other iOS version was tried in
 | [Dolphin](https://github.com/OatmealDome/dolphin-ios) | 5.0.0b6 | UIKit for menus | yes | yes | yes | First-run screens appear. No game was run (it needs game files, and it needs JIT). |
 | [Mini vMac](https://github.com/zydeco/minivmac4ios) | 2.6 | UIKit | yes | yes | yes | Asks for a Mac ROM file, as expected. |
 | [iSH](https://github.com/ish-app/ish) | 1.3.3 | UIKit | yes | yes | yes | The Linux shell works. Not a game; kept as the baseline. |
-| [iDOS](https://github.com/litchie/dospad) | 2.1 | OpenGL ES 1 | yes | yes | yes, from 0.5.32 | Before 0.5.32 the gamepad appeared but the DOS screen stayed empty. From 0.5.32 the `C:\>` prompt and cursor draw above the on-screen gamepad and bar. Nothing was typed or run. |
+| [iDOS](https://github.com/litchie/dospad) | 2.1 | OpenGL ES 1 | yes | yes | yes, from 0.5.32 | Before 0.5.32 the gamepad appeared but the DOS screen stayed empty. From 0.5.32 the `C:\>` prompt and cursor draw above the on-screen gamepad and bar; `dir` typed on its keyboard lists the directory. No DOS program was run. |
 | [DevilutionX](https://github.com/diasurgical/DevilutionX) | 1.5.5 | SDL2 on Metal | yes | yes | yes, from 0.5.23 | From 0.5.23 it draws: without a data file its "Data File Error" box, with the shareware `spawn.mpq` in its Documents folder the main menu. Later the same day, with the installed 0.5.23 on the test PC's iPhone 16: taps sent through the control service went through the menus (Single Player, class, name, difficulty) into a new game; the town, the character and the touch controls are drawn, and the host counted 55 to 64 frames a second in the town over 25 s, with one second at 39. Holding the on-screen stick for 3 s walked the character across the town. Nothing further was played: no fight, no sound check. Up to 0.5.22 the screen stayed black: the host refused SDL2's own shader, see below. |
 | [VCMI](https://github.com/vcmi/vcmi) | 1.7.5 | Qt on OpenGL ES for its launcher, SDL2 for the game | yes | yes | yes, from 0.5.32 | In 0.5.31: black; its log said `makeCurrent() failed` (also seen on 2026-12-11 with 0.5.23). From 0.5.32 the Qt launcher draws its language page correctly. Nothing beyond this first screen was tried; the game needs data files. |
 | [PPSSPP](https://github.com/hrydgard/ppsspp) | 1.20.4 | OpenGL ES by default; Vulkan through MoltenVK also offered | yes | yes, from 0.5.32 | its menu only | Through 0.5.31 the first OpenGL ES start aborted; the menu worked after switching to Vulkan. In the 0.5.23 check starts alternated between abort and menu until Graphics > Backend > Vulkan was chosen; three starts then showed the menu. From 0.5.32 it starts on OpenGL ES without any setting and draws its full main menu correctly. No game was run. |
@@ -75,6 +75,37 @@ window):
   one guest CPU. No round was reached. Why was not looked into.
 - osu! 2026.1211.1 (269 MB) installed over 2026.1204.0 in 13.5 seconds and drew its first-run
   setup at 59 to 72 frames/s, using 1.0 guest CPU and 320 MB. It was not played.
+
+## Every app again on 0.5.32
+
+2026-12-12, installed 0.5.32, same PC (Intel Core i9-14900F, NVIDIA RTX 4080 SUPER, 32 GB),
+iPhone 16 with iOS 27.0.1. Two phones were used: a throw-away one made with 0.5.30, and the
+main test phone made with 0.5.14; both got OpenGL ES from `vphone-ctl.ps1 -OpenGLES` or the
+same change done by hand. Seventeen apps were installed or already there. Every one
+installed, started and stayed open, and the host refused no pipeline in any of these runs.
+Taps were sent through the control service; the PC's screen was locked, so nobody watched the
+window, and sound was not listened to.
+
+| App | What was done | What was seen |
+|---|---|---|
+| ClassiCube 1.3.9 | Singleplayer, upright and in landscape; drag to look; walk pad held | A generated world at 115 to 120 frames/s; the view turns. On a phone where its 19.57 MB of resources were not downloaded, the world draws in plain colours without textures, as the app says it will. Placing or breaking a block was tried with taps and not seen to happen. |
+| ETPad 0.1.1 | Practice with Bots, map Goldrush; joined the Allies; turned, fired | The round loads in about a minute and runs at 32 to 45 frames/s with ETPad at 1.2 guest CPUs. The engine's team screen, the heads-up display, the compass, the weapon and messages about the bots draw; turning works, a shot is counted, the bots hit the player. **The world itself is almost black**: plants and a light's glow can be made out, walls, ground and sky cannot. Goldrush is a night map, but not this dark. Cause not looked into; no other map was tried. |
+| OpenTTDPad 0.2.1 | New Game, Generate | A 256 x 256 map is generated and the game runs (the date advances) at 27 to 31 frames/s in the first seconds and 60 after; the toolbar answers taps. Nothing was built. |
+| iDOS 2.1 | Opened its keyboard, typed `dir` and Enter | The command and the directory listing appear on the DOS screen; 9 frames/s at the prompt (the cursor blinking), 0.24 guest CPUs. No DOS program was run. |
+| PPSSPP 1.20.4 | Main menu, Settings | Menu at 47 to 48 frames/s; Settings > Graphics shows Backend: OpenGL. No game was run. |
+| VCMI 1.7.5 | Opened | The launcher's language page, in landscape. Not gone further; it needs data files. |
+| Delta 1.6 | Opened | Its Games / No Games screen. |
+| Phira 0.6.7 | Opened | Its home screen at 100 to 118 frames/s, with the text defects described below. |
+| osu! 2026.1211.1 | Opened, waited three minutes | Black for most of the first minute, then its first-run setup at 39 to 40 frames/s, 1.1 guest CPUs. Not played. |
+| RetroArch 1.21.0 | Opened | Main menu. No core was loaded. |
+| DevilutionX 1.5.5 | Opened without a data file | Its "Data File Error" box. |
+| Dolphin, Mini vMac, iSH, CaesarPad 0.1.1, RAtouch 0.1.3, VaultPad 0.1.1 | Opened | The same first screens as before: Dolphin's analytics question, Mini vMac's ROM message, iSH's shell prompt, and the three requests for game data. |
+
+Two things seen on the way that are not about graphics. A phone made with 0.5.30 that had
+never finished its first start showed Apple's progress bar for some minutes on its first
+start with 0.5.32 and refused to open any app until it was done. And an app that
+`apps.terminate` of the control service had been called on came back with its old process;
+iDOS in that state showed a still picture and used no CPU until it was started afresh.
 
 ## On the iPhone Duo
 
