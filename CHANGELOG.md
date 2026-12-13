@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The maker's restore no longer reads the phone's state after the first device event of any kind
+  while it waits for the phone to switch out of DFU mode. idevicerestore signals one condition for
+  every device event, and both waits in `dfu_enter_recovery` took a single wait and then read
+  `client->mode`, so an unrelated device, or a wakeup with nothing changed, could end the restore
+  with "Device did not disconnect. Possibly invalid iBSS" while the switch was under way. They now
+  loop until the phone is gone or back, or the deadline passes. This completes the fix of
+  [issue 38](https://github.com/atomsprout/vphone-windows/issues/38): 0.5.21 taught the first wait
+  that an arrival in recovery mode counts as gone and back, which covered the order that reporter
+  saw, but left the single wait itself in place.
+  `vphone-linux/setup/test/dfu-enter-recovery-wait.sh` is new and checks both: that the edits
+  produce the looping waits, and that the loop answers five event orders where the single wait got
+  two of them wrong. It reaches users only with a rebuilt WSL tools archive.
+
 ## 0.5.34 — 2026-12-12
 
 ### Fixed

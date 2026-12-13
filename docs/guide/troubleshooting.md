@@ -220,7 +220,11 @@ on one drive for the default environment and phone destination.
 
 Before 0.5.21 this could happen on some PCs every time, in the part that gets the graphics driver
 or at the start of a restore, although the phone had switched to recovery mode: the restore code
-misread the order of two USB events. Update the app to 0.5.21 or later and continue the creation.
+misread the order of two USB events. 0.5.21 taught it that the phone arriving in recovery mode is
+as good as it leaving DFU mode. From 0.5.35 the two waits around that switch also run to their
+deadline instead of reading the phone's state after the first event of any kind, so an unrelated
+device, or a wakeup with nothing changed, can no longer end the restore early. Update the app and
+continue the creation.
 If it still stops there, report it at [github.com/atomsprout/vphone-windows/issues](https://github.com/atomsprout/vphone-windows/issues) with the file the creation window names.
 
 ## The maker cannot download ssh.tar.gz

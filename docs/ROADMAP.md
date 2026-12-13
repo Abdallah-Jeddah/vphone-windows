@@ -1025,10 +1025,14 @@ The order changed on 2026-12-12: the reports from people who cannot make or star
 now come before the drawing faults. Someone who never reaches a Home Screen is lost before they
 see a frame, which weighs more than a wall drawn wrong for someone already playing.
 
-- [ ] First start and making a phone, planned for 0.5.35. Issue 38 (the gpu-driver step fails on
-      WSL2, the Recovery ADD event overtakes it) and issue 39 (the cfw step has no offline path
-      for `ssh.tar.gz`) are ours to reproduce and fix. Issues 5 and 13 are single reports of a
-      failed first start and need their reporters' logs before anything can be done.
+- [ ] First start and making a phone, planned for 0.5.35. Issues 38 (the Recovery ADD event
+      overtakes the DFU REMOVE) and 39 (no offline path for `ssh.tar.gz`) were both answered in
+      0.5.21 and are open only because neither reporter has said whether their machine now gets
+      through; ask them. Reading issue 38's code again found one thing 0.5.21 left: the waits
+      around the switch still read the phone's state after a single event, so an unrelated event
+      could end a restore. Fixed, with a test, and it reaches users with the next tools archive.
+      Issues 5 and 13 are single reports of a failed first start and need their reporters' logs
+      before anything can be done.
 - [ ] A safe mode, a candidate for 0.5.36. A start that withholds a conservative set of Vulkan
       features and says so in the log, reached without reading any documentation, so that a first
       start which crashes on an untested card still puts something on screen and leaves a log

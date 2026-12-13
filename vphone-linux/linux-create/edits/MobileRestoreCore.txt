@@ -9,12 +9,16 @@ Recovery/recovery.c	s/cond_wait_timeout\((\&client->device_event_cond, \&client-
 Recovery/dfu.c	24a #include "vphone_linux_timeout.h"
 Recovery/dfu.c	s/cond_wait_timeout\((\&client->device_event_cond, \&client->device_event_mutex), ([0-9]+)\)/cond_wait_timeout(\1, vphone_linux_timeout(\2))/g
 # After iBSS is sent the device leaves and comes back in recovery mode. Each event sets
-# client->mode under the mutex and signals; over USB/IP both can be handled before the waiting
-# thread runs again, which then saw "recovery", not "gone", and gave up with "Device did not
-# disconnect" although the switch had worked (issue 38). In dfu_enter_recovery, recovery mode
-# after the first wait now counts as gone and back, and the second wait is skipped.
+# client->mode under the mutex and signals the one condition every device event signals, so a
+# single wait can return for an event other than the one awaited. Over USB/IP both events can be
+# handled before the waiting thread runs again, which then saw "recovery", not "gone", and gave up
+# with "Device did not disconnect" although the switch had worked (issue 38); an unrelated device,
+# or a spurious wakeup, can wake it with nothing changed at all. Both waits in dfu_enter_recovery
+# now loop against their deadline (VPHONE_LINUX_WAIT_UNTIL, Core/vphone_linux_timeout.h), and
+# recovery mode after the first counts as gone and back, which skips the second.
 Recovery/dfu.c	/^int dfu_enter_recovery/,/get nonce/s/if \(client->mode != MODE_UNKNOWN \|\| \(client->flags & FLAG_QUIT\)\) \{/if ((client->mode != MODE_UNKNOWN \&\& client->mode != MODE_RECOVERY) || (client->flags \& FLAG_QUIT)) {/
-Recovery/dfu.c	/^int dfu_enter_recovery/,/get nonce/{/Waiting for device to reconnect\.\.\./{n;s/cond_wait_timeout\(/if (client->mode == MODE_UNKNOWN) cond_wait_timeout(/}}
+Recovery/dfu.c	/^int dfu_enter_recovery/,/get nonce/{/Waiting for device to disconnect\.\.\./{n;s/cond_wait_timeout\(&client->device_event_cond, &client->device_event_mutex, vphone_linux_timeout\(10000\)\);/VPHONE_LINUX_WAIT_UNTIL(\&client->device_event_cond, \&client->device_event_mutex, vphone_linux_timeout(10000), client->mode == MODE_UNKNOWN || client->mode == MODE_RECOVERY || (client->flags \& FLAG_QUIT));/}}
+Recovery/dfu.c	/^int dfu_enter_recovery/,/get nonce/{/Waiting for device to reconnect\.\.\./{n;s/cond_wait_timeout\(&client->device_event_cond, &client->device_event_mutex, vphone_linux_timeout\(10000\)\);/if (client->mode == MODE_UNKNOWN) VPHONE_LINUX_WAIT_UNTIL(\&client->device_event_cond, \&client->device_event_mutex, vphone_linux_timeout(10000), client->mode == MODE_DFU || client->mode == MODE_RECOVERY || (client->flags \& FLAG_QUIT));/}}
 Core/idevicerestore.c	25a #include "vphone_linux_timeout.h"
 Core/idevicerestore.c	s/cond_wait_timeout\((\&client->device_event_cond, \&client->device_event_mutex), ([0-9]+)\)/cond_wait_timeout(\1, vphone_linux_timeout(\2))/g
 Recovery/normal.c	24a #include "vphone_linux_timeout.h"
