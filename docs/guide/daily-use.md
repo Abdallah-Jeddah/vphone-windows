@@ -63,9 +63,42 @@ layout). Nothing is installed unless you choose it, and the window asks first.
 
 Checked on the test PC, 2026-12-11, on an iPhone 16 with iOS 27.0.1: the install took 5 to
 10 seconds, Irisin 5.1.8 opened and showed its welcome page, it was still there after the
-phone was shut down and started, and install, remove, install again all worked. Not checked:
-adding a source or installing a package in Irisin, SSH, tweaks, an iPhone Duo or iPad mini,
-and what the bootstrap fetches from the network (it was run with the PC online).
+phone was shut down and started, and install, remove, install again all worked.
+
+### Packages and SSH
+
+Irisin alone has no `apt`, `dpkg` or shell. The base system comes as one package:
+
+1. In Irisin, add two sources: `https://apt.owngoal.dev` (it offers it on its first page) and,
+   with **Add Repository > Add Advanced Source**, URL `https://stripe.owngoal.dev`, suite
+   `1900`, components `main`. Without the second, the next step fails with "Some package
+   requirements could not be matched" (`apt`, `dpkg` not found).
+2. Search for **OwnGoal Bootstrap for vphone**, tap **INSTALL**, then **Confirm**. That only
+   queues about 90 packages. Open the queue, tap **Execute**, and answer **Bootstrap Install**
+   when Irisin says `dpkg Is Not Installed`.
+3. When the queue reads **Completed**, the phone has apt, dpkg, bash, zsh, sudo, the usual
+   command-line tools and an SSH server, which starts by itself at every start.
+
+To log in from the PC, run `tools/phone-ssh.py` from a copy of this repository while the phone
+runs. The phone's network is QEMU's own, so nothing reaches its port 22 by itself: the script
+asks the emulator to forward `127.0.0.1:2222` on the PC to it (until the emulator stops, so run
+it after each start), and puts a key of its own into the `mobile` user's `authorized_keys`
+through the control service, because the bootstrap gives `mobile` no password. It prints the
+`ssh` command. The shell's `/` is the jailbreak's root folder; the phone's own files are under
+`/rootfs`. `sudo` asks for a password that `mobile` does not have, so install packages in
+Irisin, not with `apt` over SSH.
+
+Checked on the test PC, 2026-12-13, on an iPhone 16 with iOS 27.0.1, twice: the base system
+installed in 4 to 6 minutes, `tree` then installed from Irisin and ran over SSH, packages and
+the SSH server were still there after a shutdown and a start, and **Remove...** took the root
+folder and everything in it away in 11 seconds (Irisin kept its list of sources). Not checked:
+tweaks, root over SSH, an iPhone Duo or iPad mini.
+
+The phone uses the PC's network. A home network's security filter can block these sources:
+on an AT&T line, `owngoal.dev` and `roothide.github.io` were blocked as "malware" until they
+were allowed in AT&T Smart Home Manager. Irisin then shows the source as **Unavailable**, and
+`curl.exe http://apt.owngoal.dev/` on the PC returns the provider's block page instead of the
+site.
 
 Know before you use it:
 

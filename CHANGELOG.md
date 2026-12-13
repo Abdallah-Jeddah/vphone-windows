@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `tools/phone-ssh.py`: reach a jailbroken phone's SSH server from the PC. It forwards
+  `127.0.0.1:2222` to the phone's port 22 through the emulator's QMP port and puts a key into the
+  `mobile` user's `authorized_keys` through the control service, then prints the `ssh` command.
+  Daily use describes the base packages it needs. Checked on 2026-12-13 on an iPhone 16 with iOS
+  27.0.1 and the OwnGoal base system: the key logged in, and a second run changed nothing.
+
 ## 0.5.37 — 2026-12-13
 
 ### Added

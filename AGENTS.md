@@ -22,7 +22,7 @@ Current release: see `app/VERSION` and [CHANGELOG.md](CHANGELOG.md).
 | `installer/` | NSIS script and `build.ps1`, which makes the installer and source archives |
 | `external/` | Three git submodules pinned to the `vphone-windows` branch of our forks: qemu-vphone, reims-vgpu, metal2vulkan |
 | `vphone-linux/` | Copy of vphone-linux (MIT): the WSL scripts that make the phone and the WSL tools archive. Its `qemu`, `reims-vgpu` and `metal2vulkan` are links to `external/`, made by its setup |
-| `tools/` | `bench.py`, `live-ab.py`, `profile-cpu.py`, `register-traffic.py`, `translation-test/`, `try-app.py`, `crash-summary.py`, `crash-report.py`, `thread-cpu.ps1` |
+| `tools/` | `bench.py`, `live-ab.py`, `profile-cpu.py`, `register-traffic.py`, `translation-test/`, `try-app.py`, `smoke.py`, `phone-ssh.py`, `crash-summary.py`, `crash-report.py`, `thread-cpu.ps1` |
 | `docs/` | All documentation pages (Markdown). Also the source of the site's docs |
 | `website/` | Docusaurus project: home page, blog, config, images |
 | `experiments/`, `docs/research-*.md`, `docs/experiment-log.md` | History. Do not rewrite; fix links only |
@@ -81,7 +81,7 @@ There is no automated test suite. Verification means running the thing: boot the
   with `README.md` (same facts, numbers, steps and limits) whenever `README.md` changes.
 - Do not rename or move existing pages under `docs/`: the released app and other sites link to
   them. A new page needs an entry in `website/sidebars.js` and in `docs/README.md`.
-- The blog has four posts by decision (the story to 0.3.1, how it works, 0.3.2 to 0.5.2, and 0.5.3 to 0.5.37). Update
+- The blog has five posts by decision (the story to 0.3.1, how it works, 0.3.2 to 0.5.2, 0.5.3 to 0.5.37, and the jailbreak). Update
   them or ask before adding more.
 - User-visible changes go under "Unreleased" in `CHANGELOG.md`.
 

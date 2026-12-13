@@ -411,6 +411,7 @@ Battery state is set through QEMU's control socket: `qom-set /machine/battery ch
 - [tools/translation-test](https://github.com/atomsprout/vphone-windows/blob/main/tools/translation-test/run.sh): run random ARM64 code with translation options off and on and compare the results.
 - [tools/thread-cpu.ps1](https://github.com/atomsprout/vphone-windows/blob/main/tools/thread-cpu.ps1): host CPU time by QEMU thread name.
 - [tools/try-app.py](https://github.com/atomsprout/vphone-windows/blob/main/tools/try-app.py): install, open and observe an app.
+- [tools/phone-ssh.py](https://github.com/atomsprout/vphone-windows/blob/main/tools/phone-ssh.py): reach a jailbroken phone's SSH server from the PC (forwards `127.0.0.1:2222` and installs a key); see [Daily use](guide/daily-use.md#packages-and-ssh).
 - [tools/smoke.py](https://github.com/atomsprout/vphone-windows/blob/main/tools/smoke.py): start a phone, open Settings and Safari (or the apps given), shut it down from inside iOS, and report crash or refused lines in the log; exits 1 on a failure (from 0.5.37).
 - [tools/crash-summary.py](https://github.com/atomsprout/vphone-windows/blob/main/tools/crash-summary.py): list or summarize crash reports. See [Compatibility](compatibility.md).
 - [tools/crash-report.py](https://github.com/atomsprout/vphone-windows/blob/main/tools/crash-report.py): read an emulator crash record or dump file and name the emulator's own frames.
