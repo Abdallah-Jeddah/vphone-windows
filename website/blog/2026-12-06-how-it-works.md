@@ -27,7 +27,7 @@ flowchart TD
 
 The QEMU fork provides the virtual research phone shown above. On an x86-64 host, hardware virtualization cannot run this ARM guest directly. Translation is therefore a continuing CPU cost, even though the graphics route uses the host GPU. The project is a native Windows port of vphone-linux: WSL2 is not running underneath the phone during ordinary use.
 
-The launcher defaults to eight guest CPUs. These are virtual CPUs, distinct from the host threads available to QEMU. On detected hybrid processors, the launcher pins QEMU to performance cores, the faster cores in that CPU design. On the test machine that means 16 performance-core threads. The `-AllCores` option disables pinning. Non-hybrid CPUs, multiple processor groups and detection failures retain the existing affinity, the set of host processors a process may use.
+The launcher defaulted to eight guest CPUs when this was written; since 0.5.1 and 0.5.12 it gives the phone no more CPUs than the PC has usable threads or performance cores. These are virtual CPUs, distinct from the host threads available to QEMU. On detected hybrid processors, the launcher pins QEMU to performance cores, the faster cores in that CPU design. On the test machine that means 16 performance-core threads. The `-AllCores` option disables pinning. Non-hybrid CPUs, multiple processor groups and detection failures retain the existing affinity, the set of host processors a process may use.
 
 The [benchmark results](https://atomsprout.com/vphone-windows/docs/benchmarks) explain why this is not simply a matter of adding CPUs. During a Calendar launch, the guest reported 2.4 of its eight CPUs busy. The app, SpringBoard, which manages the home screen, and backboardd had work that waited on other work. The launch was a serial chain running at the speed of one translated CPU. Reducing the guest to six or four CPUs did not improve launches overall either.
 
@@ -55,7 +55,7 @@ The Windows Vulkan driver submits work to the physical GPU. SDL3, the window and
 
 The memory edges in the diagram are as important as the drawing edges. QEMU allocates guest random-access memory (RAM) as a **pagefile-backed section**, a Windows memory object that can have multiple mapped views. The device passes the section handle to the graphics library. That library can map views over the guest's memory, instead of treating its own view as an unrelated allocation.
 
-Vulkan's `VK_EXT_external_memory_host` extension imports host memory pointers into the graphics path. That is why the requirement is more specific than “a GPU with Vulkan.” The graphics libraries need access to the memory used by the guest. Only NVIDIA has been tested; the recorded Windows machine has an RTX 4080 SUPER. AMD and Intel graphics remain unverified.
+Vulkan's `VK_EXT_external_memory_host` extension imports host memory pointers into the graphics path. That is why the requirement is more specific than “a GPU with Vulkan.” The graphics libraries need access to the memory used by the guest. Only NVIDIA has been tested; the recorded Windows machine has an RTX 4080 SUPER. AMD and Intel graphics were unverified then. Since then, reporters and a contributor have run AMD and Intel cards and later releases carry settings for them; they have still not been run here.
 
 If the picture stays black for more than a few minutes, the repository identifies a missing extension in the card or driver as the usual cause. The relevant evidence is in `qemu.err.log` and `serial.log` in the phone folder. The [troubleshooting guide](https://atomsprout.com/vphone-windows/docs/guide/troubleshooting) gives the documented checks rather than assuming that a black screen always has the same cause.
 
@@ -67,7 +67,7 @@ Graphics still has startup costs. The roadmap records shader compilation on firs
 
 Compatibility tests give a separate view of the route. osu! used Metal and drew its setup screens and menu. RetroArch used **MoltenVK**, which translates Vulkan calls to Metal inside the guest, and also drew its menu. Both then reached the host route above. No missing Metal feature was found in those two tested apps, but two apps are a small sample.
 
-**OpenGL ES** is another graphics API used by several tested apps. Those apps failed: PPSSPP and Delta failed while loading their first views, while iDOS showed its controls but no DOS picture. Apple's OpenGL ES depends on a GPU driver the virtual phone does not have. DevilutionX and VCMI used SDL2 and stayed black; the same cause is likely, but unconfirmed.
+**OpenGL ES** is another graphics API used by several tested apps. Those apps failed: PPSSPP and Delta failed while loading their first views, while iDOS showed its controls but no DOS picture. Apple's OpenGL ES depends on a GPU driver the virtual phone does not have. (Since 0.5.32 a kernel key turns Apple's OpenGL ES renderer on, and the tested OpenGL ES apps draw; see [Compatibility](https://atomsprout.com/vphone-windows/docs/compatibility#why-opengl-es-fails).) DevilutionX and VCMI used SDL2 and stayed black; the same cause is likely, but unconfirmed.
 
 These findings separate drawing from playability. RetroArch's menu ran at 40–100 frames/s, yet menu taps did not register. No core was run. osu! accepted touch in its menu, but no song was played. The [compatibility page](https://atomsprout.com/vphone-windows/docs/compatibility) records versions and individual outcomes without treating a working menu as a completed game test.
 
@@ -75,11 +75,11 @@ These findings separate drawing from playability. RetroArch's menu ran at 40–1
 
 The PowerShell shell supplies the menu bar and status bar. The graphics library supplies the SDL3 phone window, which the shell arranges in the visible phone area. The shell and QEMU are separate processes communicating through arguments and sockets.
 
-This boundary lets the shell provide ordinary Windows operations: resizing, zoom, screenshots, app selection and update links. QEMU supplies USB touch and keyboard input for the guest. Mouse input gives one finger for tapping, dragging and long presses. Multi-touch, controller input and landscape handling are still roadmap tasks.
+This boundary lets the shell provide ordinary Windows operations: resizing, zoom, screenshots, app selection and update links. QEMU supplies USB touch and keyboard input for the guest. Mouse input gives one finger for tapping, dragging and long presses. Multi-touch, controller input and landscape handling were roadmap tasks then; game controls, rotation and multi-touch came in 0.5.2, and iOS's own landscape in 0.5.28.
 
 It also explains a failure mode. If the helper drawing the shell is forcibly closed, iOS can keep running while the picture is gone. The documented recovery is to request shutdown with `vphone.cmd -Stop`. Closing the window normally asks before requesting a clean guest shutdown, measured at about 20 seconds. See [Daily use](https://atomsprout.com/vphone-windows/docs/guide/daily-use) for the exact menu items.
 
-Other virtual devices have their own responsibilities. The emulated Apple virtual-platform power source supplies battery state. A virtio sound device supplies audio, which has been heard but remains quiet and untuned. Camera opens without a picture because no frames are supplied. Successful graphics does not establish that these other device paths are complete.
+Other virtual devices have their own responsibilities. The emulated Apple virtual-platform power source supplies battery state. A virtio sound device supplies audio, which was heard but quiet when this was written (louder since 0.5.7). Camera opens without a picture because no frames are supplied. Successful graphics does not establish that these other device paths are complete.
 
 ## Commands travel through a guest service
 
@@ -134,7 +134,7 @@ On December 6, the fork's fixed setup completed end to end in 21 minutes in WSL2
 
 ## Reproducing the Windows side
 
-The main repository owns the launcher, shell, packaging and build script. Four submodules pin vphone-linux, QEMU, reims-vgpu and metal2vulkan. The WSL tools pin the smaller vphone-cli, linux-apfs-rw and usbmuxd dependencies. These boundaries keep the Windows runtime and phone-creation sources explicit.
+The main repository owns the launcher, shell, packaging and build script. Four submodules pinned vphone-linux, QEMU, reims-vgpu and metal2vulkan when this was written; since 0.5.8 there are three, and vphone-linux is a folder of this repository. The WSL tools pin the smaller vphone-cli, linux-apfs-rw and usbmuxd dependencies. These boundaries keep the Windows runtime and phone-creation sources explicit.
 
 The unified script `build/build.sh` builds the Windows components outside the submodules, and packaging makes source archives from the pinned commits. The [build guide](https://atomsprout.com/vphone-windows/docs/build) and [fork reference](https://atomsprout.com/vphone-windows/docs/forks) describe that layout. For how these pieces arrived across the releases, read [From the first release to 0.3.1](./2026-12-06-from-01-to-031.md).
 

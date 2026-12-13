@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Phone > Jailbreak > Open SSH** after a new install of the base system. Each install makes new
+  SSH host keys, and 0.5.38 had remembered the first one in the user's own `known_hosts`, so its
+  window closed at once with "Host key verification failed". It now reads the phone's host key
+  through the control service and writes it to `%USERPROFILE%\.ssh\vphone_known_hosts`, which
+  `ssh` checks strictly. Checked on 2026-12-13: after a reinstall the window logged in, and a
+  wrong key in that file was refused.
+
+### Added
+
+- `tools/phone-ssh.py --root`: the same key and host key setup for `root`, whose SSH login works
+  with a key (`sudo` as `mobile` asks for a password that does not exist). As root, `apt` installs
+  from the Stripe source with the keyring the base system has. It also pins the host key now.
+- A [Jailbreak](docs/guide/jailbreak.md) page: what is installed and how, the steps, SSH, root,
+  and what was checked on an iPhone 16 (iOS 27.0.1) and an iPhone Duo (iOS 27.1.0) on 2026-12-13.
+  Daily use keeps a summary.
+
+### Known
+
+- Tweaks do not work. ElleKit, the injector they need, gets into every new process and iOS kills
+  each with a code-signing fault: Settings does not open, the SSH server drops logins and package
+  scripts cannot run. Seen on the iPhone 16 and the iPhone Duo. **Phone > Jailbreak > Remove...**
+  undoes it without a restart (checked on the Duo).
+
 ## 0.5.38 — 2026-12-13
 
 ### Added

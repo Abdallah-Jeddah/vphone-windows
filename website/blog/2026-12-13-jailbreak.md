@@ -1,93 +1,115 @@
 ---
-title: "The jailbreak: how it works, what it runs, and how to use it"
+title: "The jailbreak: how it works, what it runs, and what it cannot do"
 date: 2026-12-13T14:00
 authors: [vphone-windows]
 tags: [development, compatibility]
-description: "What Phone > Jailbreak installs and why no exploit is involved, how to get from Irisin to apt, a shell and SSH on Windows, what was checked on 2026-12-13, and what still does not work."
+description: "What Phone > Jailbreak installs and why no exploit is involved, how to get from Irisin to apt, a shell and SSH on Windows, why root works and tweaks do not, and what was checked on an iPhone 16 and an iPhone Duo on 2026-12-13."
 ---
 
-**Phone > Jailbreak** has been in the app since 0.5.25, but until now only its first step had been checked: Irisin, a package manager, installs and opens. On 2026-12-13 the rest was run twice on the test machine. The base system of about 90 packages installed, another package installed from Irisin, an SSH login from Windows worked, everything was still there after a restart, and removing it cleaned it all up. This post covers how that works, how to repeat it, and what is still missing.
+**Phone > Jailbreak** has been in the app since 0.5.25, but until this week only its first step had been checked: Irisin, a package manager, installs and opens. On 2026-12-13 the rest was run on the test machine, on an iPhone 16 and an iPhone Duo. The base system of 90 packages installed on both phones. An SSH login from Windows worked, as `mobile` and as `root`, and 0.5.38 added a menu item for it. Everything was still there after a restart. Then the testing turned up two problems: a host-key bug in that new menu item, and tweaks that break the phone. This post covers how it all works, how to use it, and where it stops.
 
 <!-- truncate -->
 
-The measurements below come from one test machine (Intel Core i9-14900F, NVIDIA RTX 4080 SUPER, 32 GB, Windows 11) and an iPhone 16 with iOS 27.0.1, made with the 0.5.36 tools archive and started with the installed 0.5.37.
+The test machine has an Intel Core i9-14900F, an NVIDIA RTX 4080 SUPER and 32 GB, with Windows 11. The iPhone 16 runs iOS 27.0.1 and the iPhone Duo iOS 27.1.0, both made with the 0.5.36 tools archive and started with the installed 0.5.37 or 0.5.38. The steps are also in the new [Jailbreak page](https://atomsprout.com/vphone-windows/docs/guide/jailbreak) of the guide.
 
 ## No exploit
 
-A jailbreak on a real iPhone has two halves. The first breaks iOS's own protections with an exploit: code signing, the sandbox and the read-only system volume. The second installs a package manager and a place for its packages. vphone-windows needs only the second half. The phone it makes is Apple's research phone, and when the maker patches the firmware it already relaxes the checks a jailbreak would otherwise have to break. The boot chain and the kernel are patched before iOS is installed, and the system volume right after, all while the phone is being made. So there is nothing left to exploit while the phone runs.
+A jailbreak on a real iPhone has two halves. The first gets around iOS's own protections with an exploit: code signing, the sandbox and the read-only system volume. The second installs a package manager and a place for its packages.
+
+vphone-windows needs only the second half. The phone it makes is Apple's research phone, and the maker patches its boot chain and kernel before iOS is installed, and its system volume right after, all while the phone is being made. Nothing needs to be exploited while the phone runs. An iOS update cannot take it away either: the phone gets no updates.
+
+That does not mean every protection is gone, as the section on tweaks below shows.
 
 ## What the menu does
 
-**Phone > Jailbreak > Install Irisin...** asks first, then calls `bootstrap.install` on the phone's control service, vphoned. vphoned comes from vphone-cli and runs inside iOS as root. It then:
+The window talks to a control service inside iOS, vphoned, which comes from vphone-cli and runs as root. The jailbreak is one of its jobs.
 
-1. downloads the latest release of the Irisin package manager from GitHub and checks its SHA-256 digest and package fields;
-2. unpacks it into a folder of its own under `/private/var/containers/Bundle/Application/`, named `.jbroot-` and 16 hexadecimal digits. This is the "roothide" layout: the jailbreak lives in one folder with a random-looking name instead of at a fixed path like `/var/jb`, which is meant to keep apps that look for jailbreak files by path from finding them (not tested here);
-3. builds what a package manager expects inside that folder: `etc`, `var`, `tmp`, links to `/dev` and to the real root (`rootfs`), copies of the user databases, and the loader links that let programs find their libraries in the folder;
-4. registers Irisin as an app and starts its background service, then opens it.
+**Phone > Jailbreak > Install Irisin...** asks first, then calls the service's `bootstrap.install`:
 
-It took 9 seconds on the test machine. **Phone > Jailbreak > Remove...** calls `bootstrap.uninstall`. It unloads the service, unregisters the apps and deletes the folder with everything in it. It took 11 seconds with 92 packages installed, and needs no restart.
+1. It downloads the latest release of the Irisin package manager from GitHub and checks its SHA-256 digest and package fields.
+2. It unpacks it into a folder of its own under `/private/var/containers/Bundle/Application/`, named `.jbroot-` and 16 hexadecimal digits (`.jbroot-000114514191980C` on both test phones). This is the "roothide" layout. The jailbreak lives in that one folder instead of at a fixed path like `/var/jb`, and nothing outside it is changed.
+3. It builds inside the folder what a package manager expects: `etc`, `var`, `tmp`, links to `/dev` and to the real root (`rootfs`), copies of the user databases, and the loader links that let programs find their libraries there.
+4. It registers Irisin as an app, starts its background service and opens it.
+
+That took 9 seconds on the iPhone 16 and 6 on the Duo.
+
+**Phone > Jailbreak > Remove...** calls `bootstrap.uninstall`. It stops the service, unregisters the apps and deletes the folder with everything in it. It took 8 to 11 seconds with 90 or more packages installed, and needs no restart.
 
 ## From Irisin to a Unix system
 
-Irisin by itself has no `apt`, no `dpkg` and no shell. The base system is one package, **OwnGoal Bootstrap for vphone**, which depends on everything else. Getting it took three steps that are not obvious from Irisin's screens:
+Irisin by itself has no `apt`, no `dpkg` and no shell. The base system is one package, **OwnGoal Bootstrap for vphone**, which pulls in 89 others.
 
-1. **Two sources, not one.** Irisin's first page offers `apt.owngoal.dev`, which has the base package. Its dependencies (apt, dpkg, bash and the rest) are on a second source in the Procursus format. Add that one with **Repositories > Add Repository > Add Advanced Source**: URL `https://stripe.owngoal.dev`, suite `1900`, components `main`. The components field shows `main` as a placeholder and must actually be filled in, or **Add** stays grey. With only the first source, the install stops with "Some package requirements could not be matched".
-2. **Queue, then execute.** Search for the base package, tap **INSTALL**, then **Confirm**. That only downloads and queues the packages; there were 90 of them. Open the queue and tap **Execute**.
-3. **Bootstrap Install.** Irisin then reports `dpkg Is Not Installed` and offers **Bootstrap Install**. That mode places every package's files before any package's script runs, which is what a system without dpkg needs. Choose it.
+**Two sources.** The base package is on the OwnGoal Packages source (`apt.owngoal.dev`). Its dependencies, apt, dpkg, bash and the rest, are on a second one in the Procursus format, OwnGoal Stripe (`stripe.owngoal.dev`, suite `1900`). Irisin's first pages offer both under **Add Repositories**, with an **Add All** button. Take it.
 
-The queue took 4 minutes the first time and 6 the second, and ended with **Completed**. The phone then has apt 2.9.4, dpkg 1.22.6, bash, zsh, dash, sudo, coreutils and the usual command-line tools, curl, wget, vim, nano, htop and OpenSSH 9.7. The OpenSSH server starts by itself at every start. Any other package installs the same way: `tree` from the Stripe source went through **INSTALL**, **Confirm** and **Execute** in under a minute.
+The first time, on the iPhone 16, only the first source was added. The install then stopped with "Some package requirements could not be matched", and the second source had to be added with **Add Advanced Source**. Its components field shows `main` as a placeholder, and **Add** stays grey until `main` is actually typed in.
+
+**Queue, then execute.** Search for the base package, tap **INSTALL**, then **Confirm**. That only downloads the 90 packages and queues them. **OPEN QUEUE** and **Execute** start the install.
+
+**Bootstrap Install.** Irisin then says `dpkg Is Not Installed`. Normally dpkg unpacks a package and runs its scripts, one package after another. Here dpkg is itself one of the packages, and the scripts need a shell that is not there yet. **Bootstrap Install** first places every package's files, then runs the scripts. Choose it.
+
+The queue took 4 to 7 minutes and ended with **Completed**. One run took over 10 minutes: the phone's screen had locked and Irisin was in the background. After the install, Irisin reloads the Home Screen, which can stay black until Home is pressed (**Ctrl+H** in the window). Then the Home Screen has the OwnGoal apps: Irisin, the Fila file manager, Inspector, the iGhostVT terminal and Xrash for crash reports.
+
+The phone then has apt 2.9.4, dpkg, bash, zsh, dash, sudo, coreutils and the usual tools, curl, wget, vim, nano, htop and OpenSSH 9.7. The SSH server starts by itself at every start of the phone. Other packages install the same way; `tree` from the Stripe source took under a minute.
 
 ## SSH from Windows
 
-The phone's network is QEMU's user-mode network: the phone is `10.0.2.15` behind the emulator, and nothing outside can reach its ports. Two things are needed for an SSH login:
+The phone's network is QEMU's user-mode network. The phone is `10.0.2.15` behind the emulator, and nothing outside can reach its ports. An SSH login needs three things:
 
-- **A port on the PC.** QEMU can forward a host port to the phone while it runs, through its monitor (`hostfwd_add`). The launcher already opens the monitor's QMP port on `127.0.0.1:4455`.
-- **A way in.** The bootstrap's `mobile` user has no password, so a password login is impossible. A key works, and the control service can write files as root, so it can put the key into place with the right owner and permissions.
+- **A port on the PC.** QEMU can forward a host port to the phone while it runs, through its monitor (`hostfwd_add`). The launcher already opens the monitor's QMP port on `127.0.0.1:4455`, so the window asks for `127.0.0.1:2222` (or the next free port up to 2241). The forward listens on this PC only and lasts until the emulator stops.
+- **A way in.** The base system gives `mobile` no password, so a password login is impossible. A key works, and the control service can write files as root, so it puts the key into `authorized_keys` with the right owner and permissions. The key itself is made on the PC at `%USERPROFILE%\.ssh\vphone_ed25519`, once.
+- **Trust in the phone's host key.** This is where the testing found a bug. Each install of the base system makes new host keys. In 0.5.38 the menu let `ssh` remember the first key it saw. After **Remove...** and a new install, the remembered key no longer matched, and the ssh window closed at once with "Host key verification failed". The fix reads the phone's host key through the control service, the same trusted channel the user key goes through. It then writes the key to a file of its own, `%USERPROFILE%\.ssh\vphone_known_hosts`, which `ssh` checks strictly. After a reinstall the window logs in, and a wrong key in that file is refused. The fix is in the repository now and goes into the next release; the guide has a one-line workaround for 0.5.38.
 
-`tools/phone-ssh.py` in the repository does both. With the phone running, from a copy of the repository:
+**Phone > Jailbreak > Open SSH** in 0.5.38 does all of this and opens a window with Windows' own `ssh` logged in as `mobile`. It needs the OpenSSH client that Windows 11 has by default. The window also says what is missing when it cannot start: no jailbreak, no SSH server yet, or no OpenSSH client. All three messages were checked.
 
-```powershell
-python tools\phone-ssh.py
-```
+In the shell, `/` is the jailbreak's folder. `/usr/bin`, `/etc` and `/var/mobile` are the ones inside it, and the phone's own files are under `/rootfs`.
 
-It forwards `127.0.0.1:2222` to the phone's port 22. It makes a key at `%USERPROFILE%\.ssh\vphone_ed25519` if there is none and installs it for `mobile`. Then it prints the command, which uses the ssh client that comes with Windows:
+## Root and apt
 
-```powershell
-ssh -i "$env:USERPROFILE\.ssh\vphone_ed25519" -p 2222 mobile@127.0.0.1
-```
+`sudo` asks for a password, and `mobile` has none. The SSH server allows root to log in, though, and root's home is in the jailbreak folder too. So the same trick works: a key in root's `authorized_keys`. `tools/phone-ssh.py --root`, from a copy of the repository, sets that up and prints the command.
 
-The forward listens on `127.0.0.1` only and lasts until the emulator stops, so run the script again after each start; the key stays. In the shell, `/` is the jailbreak's folder, and the phone's own files are under `/rootfs`. A path seen in the shell is not the same path the control service uses.
+As root, `apt` works, with one more step. Irisin keeps its own list of sources, which `apt` does not read, so `apt` starts with none. The Stripe source is signed, and the base system already carries its key in `/usr/share/keyrings/owngoal-procursus.gpg`. With that as `signed-by` in a sources file, `apt update` and `apt install tree` worked. The OwnGoal Packages source is not signed at all, so its packages are better installed through Irisin than by telling `apt` to trust an unsigned source.
 
-## What was checked
+## Tweaks break the phone
 
-Run twice on 2026-12-13, with the setup described above:
+Tweaks are packages that inject code into other apps or into SpringBoard. They need an injector, here **ElleKit**, which many tweaks depend on.
 
-- Irisin installed through the control service in 9 seconds and opened.
-- The base system installed (90 packages), and `tree` installed afterwards from Irisin.
-- SSH from Windows logged in as `mobile`, ran `tree` and `apt --version`, and read `/rootfs`.
-- After a shutdown and a new start, the packages were there (92), and the SSH server answered once the forward was added again.
-- Remove took the folder and everything in it away in 11 seconds, and port 22 stopped answering. Irisin kept its list of sources, so the second round only needed the base package installed again.
-- `tools/phone-ssh.py` set up the forward and the key on its first run and changed nothing on its second.
+On the iPhone 16, Choicy was installed with Irisin. It is a tweak settings app, and Irisin brought ElleKit, PreferenceLoader and AltList along with it. The install itself completed. After the Home Screen reloaded, Settings no longer opened. The SSH server took connections and dropped them before the first byte.
 
-## What does not work, or was not tried
+The crash reports showed why. Settings and `dash`, the shell the SSH server starts, had both been killed at start with a code-signing fault: namespace `CODESIGNING`, "Invalid Page", a write-protection fault. ElleKit's `libinjector.dylib` was loaded in both. ElleKit hooks functions by changing code pages, and this phone's kernel still kills a process whose code page no longer matches its signature. The research phone's relaxed checks let unsigned programs and the jailbreak's loader run, but they do not cover this.
 
-- **Root over SSH.** `sudo` asks for a password, and `mobile` has none. Packages are installed from Irisin, not with `apt` in the shell. Giving `mobile` a password or logging in as root was not tried.
-- **Tweaks.** Nothing that injects code into other apps or SpringBoard was installed. Whether tweak injection works on this phone is not known.
-- **The iPhone Duo and iPad mini.** Only the iPhone 16 was run.
-- **The 0.5.37 app has no menu for SSH.** The script needs a copy of the repository and Python. The next release adds **Phone > Jailbreak > Open SSH**, which does the same and opens an `ssh` window.
+It gets worse from there. dpkg runs package scripts with `dash`, so removing Choicy in Irisin failed too ("Operation failed"). The injector blocks its own removal.
+
+On the iPhone 16 the phone was rescued by hand. The control service renamed ElleKit's two loader files so that new processes stopped loading them. Then the packages were removed as root with dpkg. On the iPhone Duo, ElleKit was installed on its own (the same package, with its SHA-256 checked against the source's list), with the same result. There **Phone > Jailbreak > Remove...** was tried as the way back. It does not need the shell. It took 8 seconds, and Settings opened again at once, without a restart.
+
+So, for now: **do not install ElleKit or anything that depends on it**, and if you did, use **Remove...**. Whether tweaks can work here, with a different injector or a different kernel patch, is open.
 
 ## A network that blocks the sources
 
-The first try stopped before any package arrived. Irisin showed `apt.owngoal.dev` as **Unavailable**, and so did the phone and the PC. The cause was the home internet line, not the phone. The test machine's AT&T connection has a security filter on by default that had marked `owngoal.dev` and `roothide.github.io` as malware. It reset HTTPS connections to them halfway through the handshake, and answered plain HTTP with a block page. After both were allowed in AT&T Smart Home Manager, everything above worked. Other sources (Chariz, Havoc, Procursus) were never blocked.
+The first try on the iPhone 16 stopped before any package arrived. Irisin showed `apt.owngoal.dev` as **Unavailable**, and the PC could not open it either. The cause was the home internet line, not the phone. The test machine's AT&T gateway has a security filter on by default, and it had marked `owngoal.dev` and `roothide.github.io` as malware. It reset HTTPS connections to them halfway through the handshake and answered plain HTTP with a block page. After both names were allowed in AT&T Smart Home Manager, everything above worked. Other sources, such as Chariz, Havoc and Procursus, were never blocked.
 
-The phone uses the PC's network, so such a filter blocks it too. To see whether yours does, run this on the PC:
+The phone uses the PC's network, so such a filter blocks it too. To check yours, run this on the PC:
 
 ```powershell
 curl.exe -s http://apt.owngoal.dev/
 ```
 
-If the answer is your provider's page and not the site, the source is blocked at the network, and Irisin cannot reach it until it is allowed.
+If the answer is your provider's page and not the site, the source is blocked on the network.
+
+## What was checked
+
+| | iPhone 16, iOS 27.0.1 | iPhone Duo, iOS 27.1.0 |
+|---|---|---|
+| Install Irisin | 9 s | 6 s |
+| Base system, 90 packages | 4 and 6 min (a third run, with the screen locked, over 10) | 7 min |
+| `tree` from Irisin | yes | not tried |
+| SSH as `mobile` (Open SSH) | yes | yes |
+| SSH as `root`, `apt` with the signed source | yes | not tried |
+| Kept after a shutdown and a start | yes | not tried |
+| ElleKit | Settings and the shell killed | Settings and the shell killed |
+| Remove... | 11 s | 8 s, with ElleKit installed |
+
+Not checked: clicking the menu items by hand (the tests made the same calls and ran the window's own **Open SSH** code), the iPad mini, any tweak beyond Choicy, and long use.
 
 ## Before you try it
 
-Packages are other people's software, and some can keep a phone from starting. **Phone > Export phone...** keeps a copy to go back to. The jailbreak does not change which apps run: only unencrypted `.ipa` files are supported, as before. The [Daily use guide](https://atomsprout.com/vphone-windows/docs/guide/daily-use#jailbreak) has the same steps in short form.
+Packages are other people's software, and some can keep a phone from starting. **Phone > Export phone...** keeps a copy to go back to. The jailbreak does not change which apps run: only unencrypted `.ipa` files are supported, as before.

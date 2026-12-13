@@ -52,66 +52,29 @@ See [Compatibility](../compatibility.md#why-opengl-es-fails) for the operation a
 
 ## Jailbreak
 
-The phone made by this project is Apple's research phone with its checks already relaxed, so
-no exploit is involved. What **Phone > Jailbreak > Install Irisin...** adds is the usual
-second half: a package manager and a place for its packages. It calls the bootstrap that the
-phone's control service (from vphone-cli) carries: the Irisin app and its service, in a root
-folder of their own under `/private/var/containers/Bundle/Application/` (the "roothide"
-layout). Nothing is installed unless you choose it, and the window asks first.
+The [Jailbreak](jailbreak.md) page has the whole story: what is installed, the steps, root,
+what was checked and what does not work. In short:
 
-**Phone > Jailbreak > Remove...** takes Irisin and that folder away again, without a restart.
+- **Phone > Jailbreak > Install Irisin...** installs the Irisin package manager in a folder of
+  its own (the "roothide" layout). No exploit is involved: the phone is Apple's research phone
+  with its checks already relaxed.
+- **Phone > Jailbreak > Remove...** takes that folder and every package in it away again, in
+  about 10 seconds and without a restart.
+- Tweaks do not work: ElleKit, the injector they need, makes iOS kill Settings and the shell.
+  **Remove...** undoes it.
 
-Checked on the test PC, 2026-12-11, on an iPhone 16 with iOS 27.0.1: the install took 5 to
-10 seconds, Irisin 5.1.8 opened and showed its welcome page, it was still there after the
-phone was shut down and started, and install, remove, install again all worked.
+Packages are other people's software and can stop the phone from starting. Use
+**Phone > Export phone...** first if you want a way back. A restart from inside iOS works from
+release 0.5.26. It does not change which apps run: only unencrypted `.ipa` files are supported.
 
 ### Packages and SSH
 
-Irisin alone has no `apt`, `dpkg` or shell. The base system comes as one package:
-
-1. In Irisin, add two sources: `https://apt.owngoal.dev` (it offers it on its first page) and,
-   with **Add Repository > Add Advanced Source**, URL `https://stripe.owngoal.dev`, suite
-   `1900`, components `main`. Without the second, the next step fails with "Some package
-   requirements could not be matched" (`apt`, `dpkg` not found).
-2. Search for **OwnGoal Bootstrap for vphone**, tap **INSTALL**, then **Confirm**. That only
-   queues about 90 packages. Open the queue, tap **Execute**, and answer **Bootstrap Install**
-   when Irisin says `dpkg Is Not Installed`.
-3. When the queue reads **Completed**, the phone has apt, dpkg, bash, zsh, sudo, the usual
-   command-line tools and an SSH server, which starts by itself at every start.
-
-To log in from the PC, use **Phone > Jailbreak > Open SSH** (from release 0.5.38). It opens a
-window with `ssh` logged in as `mobile`, and the status bar names the port and key. The phone's
-network is QEMU's own, so nothing reaches its port 22 by itself: the menu asks the emulator to
-forward a port on the PC (`127.0.0.1:2222`, or the next free one up to 2241) to it, until the
-emulator stops. It makes a key at `%USERPROFILE%\.ssh\vphone_ed25519` if there is none and
-puts it into the `mobile` user's `authorized_keys` through the control service, because the
-bootstrap gives `mobile` no password. It needs Windows' own OpenSSH client (Settings > System >
-Optional features > OpenSSH Client, there by default on Windows 11). With no jailbreak, or with
-no SSH server yet, the status bar says so. From a copy of this repository,
-`tools/phone-ssh.py` does the same without opening a window and prints the `ssh` command. The shell's `/` is the jailbreak's root folder; the phone's own files are under
-`/rootfs`. `sudo` asks for a password that `mobile` does not have, so install packages in
-Irisin, not with `apt` over SSH.
-
-Checked on the test PC, 2026-12-13, on an iPhone 16 with iOS 27.0.1, twice: the base system
-installed in 4 to 6 minutes, `tree` then installed from Irisin and ran over SSH, packages and
-the SSH server were still there after a shutdown and a start, and **Remove...** took the root
-folder and everything in it away in 11 seconds (Irisin kept its list of sources). Not checked:
-tweaks, root over SSH, an iPhone Duo or iPad mini.
-
-The phone uses the PC's network. A home network's security filter can block these sources:
-on an AT&T line, `owngoal.dev` and `roothide.github.io` were blocked as "malware" until they
-were allowed in AT&T Smart Home Manager. Irisin then shows the source as **Unavailable**, and
-`curl.exe http://apt.owngoal.dev/` on the PC returns the provider's block page instead of the
-site.
-
-Know before you use it:
-
-- Packages are other people's software and can stop the phone from starting. Use
-  **Phone > Export phone...** first if you want a way back.
-- A restart from inside iOS (a package that asks for one, for example) works from release
-  0.5.26: the window stays and iOS comes back in it, in about a minute on the test PC. Before
-  0.5.26 such a phone did not come back, and had to be shut down and started.
-- It does not change which apps run: only unencrypted `.ipa` files are supported, as before.
+In Irisin, add both OwnGoal sources (**Add All** on its first pages), then install **OwnGoal
+Bootstrap for vphone** and answer **Bootstrap Install**: that brings apt, dpkg, a shell and an
+SSH server, in 4 to 7 minutes on the test PC. **Phone > Jailbreak > Open SSH** (from 0.5.38) then
+opens a window with `ssh` logged in as `mobile`. It needs Windows' OpenSSH client. See
+[Install the base system](jailbreak.md#install-the-base-system) and [SSH](jailbreak.md#ssh) for
+the steps, root, and a fix for 0.5.38's window that closes at once after a new install.
 
 ## Fold and unfold an iPhone Duo
 
