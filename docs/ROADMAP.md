@@ -134,6 +134,7 @@ speed and games.
 | 0.5.32 | OpenGL ES (released) | The maker adds the renderer key, existing phones have an opt-in menu item, and the host takes the renderer's shaders and depth texture; see [compatibility](compatibility.md#why-opengl-es-fails) for results and limits |
 | 0.5.33 | Switches for faults we cannot reproduce (released) | `VPHONE_VK_WITHHOLD=GraphicsPipelineLibrary` makes render pipelines whole instead of linked from libraries, for the AMD crash reports in issue 12; `VPHONE_LARGE_PAGES=1` asks for the translated-code buffer in large pages, from a reader's patch. Both off by default; the second is unmeasured here |
 | 0.5.34 | AMD Radeon RX 9000 without maximal reconvergence (released) | Those cards are also made without `ShaderMaximalReconvergence` and `ShaderQuadControl`; a reporter with an RX 9070 reached the Home Screen with them withheld by hand, where the driver's shader compiler had faulted on iOS's blur shaders. Which of the three it mishandles is not known |
+| 0.5.35 | OpenGL ES: ETPad's light maps and Phira's letters (planned) | The two drawing faults that can be reproduced on the test PC. Alongside it, and outside the build: ask the AMD reporters whether 0.5.34 as it ships answers issues 12, 42 and 46; ask one of them to try the three withheld names one at a time, so the list can be cut to what the driver really mishandles; and wait for the log of the crash on shutting a phone down from inside iOS |
 | Later 0.5.x | More apps | A larger set of unencrypted `.ipa` files is tested and published |
 | Later | Apple TV | Experiments first; see below |
 
@@ -1015,6 +1016,29 @@ If it is taken up again:
       (3) AMD and Intel GPUs, and play beyond first screens in the other apps. Only iPhone 16
       with iOS 27.0.1 was tried; iPad, iPhone Duo and other iOS versions remain unverified.
       See [compatibility](compatibility.md#every-app-again-on-0532).
+
+### Open after 0.5.34, nothing started
+
+- [ ] ETPad's light-mapped walls and ground are black (follow-up 1 above). Planned for 0.5.35.
+      Reproducible on the test PC, so it needs no reporter.
+- [ ] Phira's missing or wrong letters and sliding-panel trails (follow-up 2 above). Planned for
+      0.5.35. Also reproducible here.
+- [ ] Ask whether 0.5.34 as it ships answers the AMD reports: issue 12 (RX 9070 and RX 9070 XT),
+      issue 46 (RX 9060 XT) and issue 42. All three are the 0x75xx family the new default covers,
+      but none has been confirmed on the released build.
+- [ ] Cut the RX 9000 list to what the driver really mishandles. 0.5.34 withholds
+      `ShaderMaximalReconvergence` and `ShaderQuadControl` together because one requires the
+      other, and `DynamicRenderingLocalRead` beside them. Which of the three the fault is in is
+      unknown; a reporter trying them one at a time would settle it, and those cards would keep
+      the features they can use.
+- [ ] A crash when a phone is shut down from inside iOS, reported on an RX 9070 (Discord,
+      2026-12-12). No usable log yet: the one sent was copied while the phone was still running.
+      Not reproducible on the test PC, where the same shutdown leaves no crash record.
+- [ ] Intel Arc A770: `Vulkan device was lost` in `newTextureWithDescriptor:iosurface:plane`
+      (issue 40). No such card here.
+- [ ] The reports from people who cannot make or start a phone at all: issues 5, 13, 38 and 39.
+      Ranked below the drawing faults by the project's order (games, stability, speed in use),
+      not by how much they matter to the people who filed them.
 
 ## Alongside these versions
 
