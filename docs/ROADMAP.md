@@ -16,7 +16,7 @@ games follow, unchanged in content.
 Each milestone below is a version with a goal, a way to tell it is done, and a list of open
 tasks. Dates are not promised. Tick marks show what is done.
 
-## Where it stands (0.5.37, 2026-12-13)
+## Where it stands (0.5.38, 2026-12-13)
 
 What there is now, beside the numbers below (which are from 0.5.10 and were not measured again):
 
@@ -141,6 +141,7 @@ speed and games.
 | 0.5.35 | AMD's own driver draws; the DFU waits loop (released) | A contributor's change for AMD's proprietary Windows driver (colour outputs with 32-bit lanes, `half` rounding in the other form) takes iOS from a black screen to a correct picture on a Radeon RX 5600 XT; no AMD card was run here. The maker's two waits for the phone to switch out of DFU mode loop to their deadline, in a new WSL tools archive |
 | 0.5.36 | Making a phone works again (released) | Since 0.5.32 the OpenGL ES kernel patch also went into the SSH ramdisk's kernel, and every new phone stopped at the ramdisk; the key now goes in at the first start. With it: usbmuxd at upstream's `78a75a3`, linux-apfs-rw with 21 of upstream's 23 new commits (without the flush on every commit), two vphone-cli fixes ported by hand (the third did not apply to 2.17.1), the driver's fault report when the device is lost, two swapchain fixes. Issues 38, 39, 5 and 13 still wait on their reporters |
 | 0.5.37 | A safe mode and a smoke test (released) | `-Safe` and a Start menu shortcut leave out every graphics feature a driver has mishandled, turn the pixel interlock off and use memory copies; a start after a crash offers it. `tools/smoke.py` starts a phone, opens apps, records frame rates and the log, and shuts it down; 0.5.36 and 0.5.37 were checked with it. Safe mode is checked on the NVIDIA test machine only |
+| 0.5.38 | SSH into a jailbroken phone (released) | **Phone > Jailbreak > Open SSH** forwards a port on 127.0.0.1 to the phone's port 22 and installs a key for `mobile`, then opens `ssh`; package installs in Irisin (the OwnGoal base system, 90 packages) and SSH were checked on an iPhone 16. Root over SSH and tweaks are not checked |
 | Then | OpenGL ES: ETPad's light maps and Phira's letters | The two drawing faults that reproduce on the test PC. Ranked after the first-start work on 2026-12-12 |
 | Later 0.5.x | More apps | A larger set of unencrypted `.ipa` files is tested and published |
 | Later | Apple TV | Experiments first; see below |
