@@ -18,7 +18,7 @@ rendered by the host GPU.
   <sub>iPhone 16 (top) and iPhone Duo, folded and unfolded (bottom). <a href="https://atomsprout.com/vphone-windows/">More on the site</a>.</sub>
 </p>
 
-> **Status: 0.5.36 (2026-12-13), early proof of feasibility.** It boots and is usable on one machine. There is
+> **Status: 0.5.37 (2026-12-13), early proof of feasibility.** It boots and is usable on one machine. There is
 > an installer for the emulator, but you still make the phone image yourself. It is not fast and
 > has had only a few hours of testing. See [What works](#what-works) and
 > [Known limits](#known-limits) before expecting anything.
@@ -469,6 +469,10 @@ The plan, with what is realistic and the open tasks for each version, is in
   (OpenGL ES works from the second start). Also: usbmuxd and the APFS driver at newer upstream
   fixes, two vphone-cli fixes ported, the graphics driver's own fault report in the log when the
   device is lost. An iPhone 16 was made and started on the test machine; no other model was made.
+- **0.5.37, done:** a safe mode. **vphone-windows (safe mode)** in the Start menu, or `-Safe`,
+  starts the phone with the graphics features that drivers have mishandled left out; after a
+  crash, the next start from a shortcut offers it. Checked on the NVIDIA test machine only. Also
+  `tools/smoke.py`, which starts a phone, opens apps, shuts it down and checks the log.
 - **Next:** the noise on AMD cards, when reporters' tries show the cause. The running-speed step
   that was planned (registers kept in x86 registers) was measured before it was built and would give
   at most 4% to 6%, so it was not built; see the roadmap. iPad mini and more apps follow in a
