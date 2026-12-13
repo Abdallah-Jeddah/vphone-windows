@@ -16,7 +16,7 @@ games follow, unchanged in content.
 Each milestone below is a version with a goal, a way to tell it is done, and a list of open
 tasks. Dates are not promised. Tick marks show what is done.
 
-## Where it stands (0.5.38, 2026-12-13)
+## Where it stands (0.5.39, 2026-12-13)
 
 What there is now, beside the numbers below (which are from 0.5.10 and were not measured again):
 
@@ -142,6 +142,7 @@ speed and games.
 | 0.5.36 | Making a phone works again (released) | Since 0.5.32 the OpenGL ES kernel patch also went into the SSH ramdisk's kernel, and every new phone stopped at the ramdisk; the key now goes in at the first start. With it: usbmuxd at upstream's `78a75a3`, linux-apfs-rw with 21 of upstream's 23 new commits (without the flush on every commit), two vphone-cli fixes ported by hand (the third did not apply to 2.17.1), the driver's fault report when the device is lost, two swapchain fixes. Issues 38, 39, 5 and 13 still wait on their reporters |
 | 0.5.37 | A safe mode and a smoke test (released) | `-Safe` and a Start menu shortcut leave out every graphics feature a driver has mishandled, turn the pixel interlock off and use memory copies; a start after a crash offers it. `tools/smoke.py` starts a phone, opens apps, records frame rates and the log, and shuts it down; 0.5.36 and 0.5.37 were checked with it. Safe mode is checked on the NVIDIA test machine only |
 | 0.5.38 | SSH into a jailbroken phone (released) | **Phone > Jailbreak > Open SSH** forwards a port on 127.0.0.1 to the phone's port 22 and installs a key for `mobile`, then opens `ssh`; package installs in Irisin (the OwnGoal base system, 90 packages) and SSH were checked on an iPhone 16. Root over SSH and tweaks are not checked |
+| 0.5.39 | Open SSH after a reinstall; root; a Jailbreak page (released) | Open SSH writes the phone's host key, read through vphoned, to its own known_hosts, so a new install of the base system no longer breaks it; `tools/phone-ssh.py --root`. Checked on an iPhone 16 and an iPhone Duo, with root and `apt` on the iPhone 16. Tweaks do not work: ElleKit's injection is killed by code signing |
 | Then | OpenGL ES: ETPad's light maps and Phira's letters | The two drawing faults that reproduce on the test PC. Ranked after the first-start work on 2026-12-12 |
 | Later 0.5.x | More apps | A larger set of unencrypted `.ipa` files is tested and published |
 | Later | Apple TV | Experiments first; see below |

@@ -18,7 +18,7 @@ rendered by the host GPU.
   <sub>iPhone 16 (top) and iPhone Duo, folded and unfolded (bottom). <a href="https://atomsprout.com/vphone-windows/">More on the site</a>.</sub>
 </p>
 
-> **Status: 0.5.38 (2026-12-13), early proof of feasibility.** It boots and is usable on one machine. There is
+> **Status: 0.5.39 (2026-12-13), early proof of feasibility.** It boots and is usable on one machine. There is
 > an installer for the emulator, but you still make the phone image yourself. It is not fast and
 > has had only a few hours of testing. See [What works](#what-works) and
 > [Known limits](#known-limits) before expecting anything.
@@ -476,6 +476,10 @@ The plan, with what is realistic and the open tasks for each version, is in
 - **0.5.38, done:** **Phone > Jailbreak > Open SSH** opens an `ssh` window into a jailbroken
   phone (it forwards a port on 127.0.0.1 and installs a key for `mobile`). Package installs in
   Irisin and SSH were checked on an iPhone 16; see Daily use for the base packages it needs.
+- **0.5.39, done:** **Open SSH** works again after the jailbreak is removed and installed again
+  (it now checks the phone's own host key), and `tools/phone-ssh.py --root` logs in as `root`.
+  Tested on an iPhone 16 and an iPhone Duo. Tweaks do not work: ElleKit makes iOS kill Settings
+  and the shell; **Phone > Jailbreak > Remove...** undoes it. See the Jailbreak page in the guide.
 - **Next:** the noise on AMD cards, when reporters' tries show the cause. The running-speed step
   that was planned (registers kept in x86 registers) was measured before it was built and would give
   at most 4% to 6%, so it was not built; see the roadmap. iPad mini and more apps follow in a

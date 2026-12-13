@@ -90,8 +90,7 @@ by itself. **Phone > Jailbreak > Open SSH**:
    `mobile` user's `authorized_keys` through the control service. The base system gives `mobile`
    no password, so a key is the way in;
 3. reads the phone's SSH host key through the control service and writes it to
-   `%USERPROFILE%\.ssh\vphone_known_hosts`, so `ssh` checks the phone strictly (from the release
-   after 0.5.38; see below);
+   `%USERPROFILE%\.ssh\vphone_known_hosts`, so `ssh` checks the phone strictly (from 0.5.39; see below);
 4. opens a window with Windows' own `ssh` logged in as `mobile`. The status bar names the port
    and the key.
 
@@ -106,7 +105,7 @@ inside it. The phone's own files are under `/rootfs`.
 **0.5.38 and new host keys.** Installing the base system makes new SSH host keys. In 0.5.38,
 **Open SSH** remembered the first key it saw in your own `known_hosts`, so after **Remove...** and
 a new install its window closed at once with "Host key verification failed". The fix (step 3
-above) is in the next release. Until then, run this in PowerShell once and use the menu again:
+above) is in 0.5.39. On 0.5.38, run this in PowerShell once and use the menu again:
 
 ```powershell
 ssh-keygen -R vphone-<phone folder name>

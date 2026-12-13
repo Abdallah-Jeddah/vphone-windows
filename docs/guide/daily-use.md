@@ -74,7 +74,7 @@ Bootstrap for vphone** and answer **Bootstrap Install**: that brings apt, dpkg, 
 SSH server, in 4 to 7 minutes on the test PC. **Phone > Jailbreak > Open SSH** (from 0.5.38) then
 opens a window with `ssh` logged in as `mobile`. It needs Windows' OpenSSH client. See
 [Install the base system](jailbreak.md#install-the-base-system) and [SSH](jailbreak.md#ssh) for
-the steps, root, and a fix for 0.5.38's window that closes at once after a new install.
+the steps, root, and why 0.5.38's window can close at once after a new install (fixed in 0.5.39).
 
 ## Fold and unfold an iPhone Duo
 
