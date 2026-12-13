@@ -19,6 +19,24 @@ vphone-linux, which makes the phone in WSL, is not a submodule. Since 2026-12-09
 
 
 
+Upstream reims-vgpu and metal2vulkan no longer carry the path iOS needs. On 2026-11-07, the day
+after the last upstream merge into our forks, steelbrain/reims-vgpu deleted Apple's paravirtual GPU
+protocol, its device and the C API that our QEMU's `apple-gfx` calls (of the 21 `rvg_` functions it
+uses, one is left upstream), and moved to a graphics device of its own with its own guest drivers.
+Upstream metal2vulkan replaced the runtime our fork runs on with a new one that needs Vulkan 1.3 and
+whose tests forbid per-vendor or per-device choices, such as the Radeon RX 9000 default. iOS can only
+use Apple's own paravirtual GPU driver, so the forks' `vphone-windows` branches are now maintained
+here on their own: they are no longer merged with upstream, and a fix from upstream is ported by
+hand where it applies. The QEMU fork's upstreams have nothing newer than our pin. Checked on
+2026-12-12.
+
+For 0.5.35, metal2vulkan is pinned at `dad1d41`, which merges
+[atomsprout/metal2vulkan#4](https://github.com/atomsprout/metal2vulkan/pull/4) on top of `085b061`:
+on AMD's proprietary Windows driver, fragment colour outputs are declared with 32-bit lanes and
+`half` values are rounded in the other form. Its 32 profile tests pass in WSL. A build with it
+booted an iPhone 16 with iOS 27.0.1 to the Home Screen on an NVIDIA RTX 4080 SUPER, where the change
+does not apply, with no crash and no refused pipeline; no AMD card was run here.
+
 For 0.5.34 (2026-12-12), metal2vulkan is pinned at `085b061`, "Radeon RX 9000: also without
 maximal reconvergence and quad control": those cards are made without
 `ShaderMaximalReconvergence` and `ShaderQuadControl` as well, where the variable says nothing. Its
