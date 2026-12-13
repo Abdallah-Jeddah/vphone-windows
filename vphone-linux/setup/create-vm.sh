@@ -390,6 +390,9 @@ do_prepare() {
   dry "$VC" fw prepare -l "$VSETUP_DEVICES" "$NAME" \
       -i "${IPSW_URL:-$IOS_LOCAL}" -c "${CLOUDOS_LOCAL:-$PAIR_CLOUDOS}" \
       --gpu-driver-bundle "$gpu_bundle"
+  # A fresh tree has no unfinished patch: without this, the marker an earlier patch left would
+  # have the next lines prepare it a second time.
+  dry rm -f "$VM/.patch-started"
 }
 
 do_patch() {
