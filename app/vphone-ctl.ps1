@@ -297,6 +297,87 @@ function Invoke-Qmp([string]$Command) {
     } finally { $c.Close() }
 }
 
+# Phone > Jailbreak > Open SSH: reach a jailbroken phone's SSH server from this PC. The phone is
+# on QEMU's user network, so nothing reaches its port 22 by itself: QEMU is asked, over QMP, to
+# forward a port on 127.0.0.1 to it, which lasts until the emulator stops. The bootstrap's mobile
+# user has no password, so this PC's own key (%USERPROFILE%\.ssh\vphone_ed25519, made here when
+# missing) goes into its authorized_keys through vphoned. Answers what ssh.exe needs.
+function Enable-VphoneSsh([string]$Alias) {
+    $found = Invoke-Vphoned 'bootstrap.inspect' @{} 60000
+    $roots = @($found.roots | Where-Object { $_ })
+    if (-not $found.installed -or -not $roots.Count) { throw 'there is no jailbreak on this phone: use Phone > Jailbreak > Install Irisin... first' }
+    $ssh = Get-Command ssh.exe -ErrorAction SilentlyContinue
+    $keygen = Get-Command ssh-keygen.exe -ErrorAction SilentlyContinue
+    if (-not $ssh -or -not $keygen) { throw "Windows' OpenSSH client is not installed (Settings > System > Optional features > OpenSSH Client)" }
+
+    $c = New-Object Net.Sockets.TcpClient
+    $sshPort = 0
+    try {
+        $c.Connect('127.0.0.1', $Qmp)
+        $s = $c.GetStream(); $s.ReadTimeout = 10000
+        $in = New-Object IO.StreamReader($s); $out = New-Object IO.StreamWriter($s); $out.AutoFlush = $true
+        [void]$in.ReadLine()
+        $send = {
+            param($message)
+            $out.WriteLine($message)
+            do {
+                $line = $in.ReadLine()
+                if ($null -eq $line) { throw 'the emulator closed the connection' }
+                $r = $line | ConvertFrom-Json
+            } until ($r.PSObject.Properties['return'] -or $r.PSObject.Properties['error'])
+            if ($r.PSObject.Properties['error']) { throw $r.error.desc }
+            [string]$r.return
+        }
+        [void](& $send '{"execute":"qmp_capabilities"}')
+        $hmp = { param($command) & $send (@{ execute = 'human-monitor-command'; arguments = @{ 'command-line' = $command } } | ConvertTo-Json -Compress) }
+        $net = [regex]::Match((& $hmp 'info network'), '#net\d+').Value
+        if (-not $net) { throw "the emulator's network was not found" }
+        $m = [regex]::Match((& $hmp 'info usernet'), 'HOST_FORWARD\]\s+\S+\s+127\.0\.0\.1\s+(\d+)\s+10\.0\.2\.15\s+22\s')
+        if ($m.Success) { $sshPort = [int]$m.Groups[1].Value }
+        else {
+            foreach ($p in 2222..2241) {
+                if (-not (& $hmp "hostfwd_add $net tcp:127.0.0.1:$p-10.0.2.15:22").Trim()) { $sshPort = $p; break }
+            }
+            if (-not $sshPort) { throw 'no free port from 2222 to 2241 on this PC' }
+        }
+    } finally { $c.Close() }
+
+    # QEMU takes the connection either way; only the phone's own server sends an SSH banner.
+    $banner = ''
+    $t = New-Object Net.Sockets.TcpClient
+    try {
+        $t.Connect('127.0.0.1', $sshPort)
+        $ts = $t.GetStream(); $ts.ReadTimeout = 8000
+        $buf = New-Object byte[] 64
+        $n = $ts.Read($buf, 0, $buf.Length)
+        $banner = [Text.Encoding]::ASCII.GetString($buf, 0, $n)
+    } catch { } finally { $t.Close() }
+    if (-not $banner.StartsWith('SSH-')) { throw 'the phone has no SSH server yet: in Irisin, install OwnGoal Bootstrap for vphone (see Daily use in the docs)' }
+
+    $dir = Join-Path $env:USERPROFILE '.ssh'
+    $key = Join-Path $dir 'vphone_ed25519'
+    if (-not (Test-Path -LiteralPath $key)) {
+        [void](New-Item -ItemType Directory -Force -Path $dir)
+        & $keygen.Source -q -t ed25519 -N '""' -C vphone -f $key
+        if (-not (Test-Path -LiteralPath "$key.pub")) { throw "ssh-keygen did not make $key" }
+    }
+    $pub = (Get-Content -LiteralPath "$key.pub" -Raw).Trim()
+    $sshDir = $roots[0] + '/var/mobile/.ssh'
+    $keys = "$sshDir/authorized_keys"
+    $have = ''
+    try { $have = [string](Invoke-Vphoned 'files.read' @{ path = $keys }).content } catch { }
+    if (-not $have.Contains($pub)) {
+        try { [void](Invoke-Vphoned 'files.mkdir' @{ path = $sshDir }) } catch { }
+        $text = $(if ($have.Trim()) { $have.TrimEnd("`n") + "`n" } else { '' }) + $pub + "`n"
+        [void](Invoke-Vphoned 'files.write' @{ path = $keys; content = $text })
+    }
+    foreach ($x in @(@($sshDir, '700'), @($keys, '600'))) {
+        [void](Invoke-Vphoned 'files.chown' @{ path = $x[0]; owner = '501:501' })
+        [void](Invoke-Vphoned 'files.chmod' @{ path = $x[0]; mode = $x[1] })
+    }
+    @{ ssh = $ssh.Source; key = $key; sshPort = $sshPort; alias = $Alias }
+}
+
 function Sync-VphoneClock {
     $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() / 1000.0
     Invoke-Vphoned 'time.clock' @{ time = $now }
@@ -545,7 +626,7 @@ public struct RECT { public int L, T, R, B; }
     # meanwhile. $later runs $what there (its own text, so it sees only its arguments and the
     # functions below), then calls $then here with the result and, if it failed, the reason.
     $iss = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
-    foreach ($name in 'Format-VphonedError', 'Invoke-VphonedHttp', 'Invoke-Vphoned', 'Save-VphoneScreenshot', 'Sync-VphoneClock', 'Get-VphoneApps', 'Invoke-Qmp', 'Get-VphoneFold', 'Switch-VphoneFold', 'Switch-SilentMode', 'Add-VphoneGLESKey', 'Enable-VphoneGLES', 'Test-RecoveryMode') {
+    foreach ($name in 'Format-VphonedError', 'Invoke-VphonedHttp', 'Invoke-Vphoned', 'Save-VphoneScreenshot', 'Sync-VphoneClock', 'Get-VphoneApps', 'Invoke-Qmp', 'Get-VphoneFold', 'Switch-VphoneFold', 'Switch-SilentMode', 'Add-VphoneGLESKey', 'Enable-VphoneGLES', 'Enable-VphoneSsh', 'Test-RecoveryMode') {
         $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry($name, (Get-Item "function:$name").Definition)))
     }
     foreach ($v in @(@('Port', $Port), @('Qmp', $Qmp), @('ErrorActionPreference', 'Stop'))) {
@@ -866,6 +947,18 @@ public struct RECT { public int L, T, R, B; }
         $answer = [Windows.Forms.MessageBox]::Show($f, "This removes Irisin and its root folder with every package in it.`n`nRemove them?", 'Jailbreak', 'YesNo', 'Warning', 'Button2')
         if ($answer -eq 'Yes') { & $jailbreakGo $jailbreakRemove 'Jailbreak removed' @() }
     }.GetNewClosure())
+    [void]$mJailbreak.DropDownItems.Add($i)
+    # Opens a window with ssh in it; see Enable-VphoneSsh. The host key is kept under a name for
+    # this phone's folder, so phones that take the same port on another day do not clash.
+    $sshAlias = 'vphone-' + $(if ($VM) { (Split-Path -Leaf $VM) -replace '[^A-Za-z0-9._-]', '_' } else { 'phone' })
+    $sshOpen = {
+        param($alias)
+        $r = Enable-VphoneSsh $alias
+        Start-Process -FilePath $r.ssh -ArgumentList @('-i', ('"' + $r.key + '"'), '-p', $r.sshPort, '-o', "HostKeyAlias=$($r.alias)", '-o', 'StrictHostKeyChecking=accept-new', 'mobile@127.0.0.1')
+        "SSH: mobile@127.0.0.1 port $($r.sshPort), with the key $($r.key)"
+    }
+    $i = New-Object Windows.Forms.ToolStripMenuItem; $i.Text = 'Open &SSH'
+    $i.Add_Click({ & $jailbreakGo $sshOpen 'SSH opened' @($sshAlias) }.GetNewClosure())
     [void]$mJailbreak.DropDownItems.Add($i)
     [void]$mPhone.DropDownItems.Add($mJailbreak)
     # A phone made before 0.5.32 gives apps no OpenGL ES (see Enable-VphoneGLES). Nothing is

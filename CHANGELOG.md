@@ -4,7 +4,15 @@
 
 ### Added
 
-- `tools/phone-ssh.py`: reach a jailbroken phone's SSH server from the PC. It forwards
+- **Phone > Jailbreak > Open SSH**: opens a window with `ssh` logged in to a jailbroken phone as
+  `mobile`. It forwards a port on 127.0.0.1 (2222, or the next free one up to 2241) to the
+  phone's port 22 through the emulator's QMP port, makes `%USERPROFILE%\.ssh\vphone_ed25519`
+  if there is none and puts it into `mobile`'s `authorized_keys` through the control service.
+  It needs the OwnGoal base system installed in Irisin and Windows' OpenSSH client. Checked on
+  2026-12-13 on an iPhone 16 with iOS 27.0.1: the handler, run against the phone, opened an
+  `ssh` window that logged in, and a second run reused the forward and the key. Not checked:
+  clicking the menu item by hand.
+- `tools/phone-ssh.py`: the same from a copy of the repository, without a window. It forwards
   `127.0.0.1:2222` to the phone's port 22 through the emulator's QMP port and puts a key into the
   `mobile` user's `authorized_keys` through the control service, then prints the `ssh` command.
   Daily use describes the base packages it needs. Checked on 2026-12-13 on an iPhone 16 with iOS

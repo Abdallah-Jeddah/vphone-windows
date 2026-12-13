@@ -79,12 +79,16 @@ Irisin alone has no `apt`, `dpkg` or shell. The base system comes as one package
 3. When the queue reads **Completed**, the phone has apt, dpkg, bash, zsh, sudo, the usual
    command-line tools and an SSH server, which starts by itself at every start.
 
-To log in from the PC, run `tools/phone-ssh.py` from a copy of this repository while the phone
-runs. The phone's network is QEMU's own, so nothing reaches its port 22 by itself: the script
-asks the emulator to forward `127.0.0.1:2222` on the PC to it (until the emulator stops, so run
-it after each start), and puts a key of its own into the `mobile` user's `authorized_keys`
-through the control service, because the bootstrap gives `mobile` no password. It prints the
-`ssh` command. The shell's `/` is the jailbreak's root folder; the phone's own files are under
+To log in from the PC, use **Phone > Jailbreak > Open SSH** (from release 0.5.38). It opens a
+window with `ssh` logged in as `mobile`, and the status bar names the port and key. The phone's
+network is QEMU's own, so nothing reaches its port 22 by itself: the menu asks the emulator to
+forward a port on the PC (`127.0.0.1:2222`, or the next free one up to 2241) to it, until the
+emulator stops. It makes a key at `%USERPROFILE%\.ssh\vphone_ed25519` if there is none and
+puts it into the `mobile` user's `authorized_keys` through the control service, because the
+bootstrap gives `mobile` no password. It needs Windows' own OpenSSH client (Settings > System >
+Optional features > OpenSSH Client, there by default on Windows 11). With no jailbreak, or with
+no SSH server yet, the status bar says so. From a copy of this repository,
+`tools/phone-ssh.py` does the same without opening a window and prints the `ssh` command. The shell's `/` is the jailbreak's root folder; the phone's own files are under
 `/rootfs`. `sudo` asks for a password that `mobile` does not have, so install packages in
 Irisin, not with `apt` over SSH.
 

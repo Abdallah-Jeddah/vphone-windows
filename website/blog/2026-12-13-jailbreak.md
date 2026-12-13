@@ -74,7 +74,7 @@ Run twice on 2026-12-13, with the setup described above:
 - **Root over SSH.** `sudo` asks for a password, and `mobile` has none. Packages are installed from Irisin, not with `apt` in the shell. Giving `mobile` a password or logging in as root was not tried.
 - **Tweaks.** Nothing that injects code into other apps or SpringBoard was installed. Whether tweak injection works on this phone is not known.
 - **The iPhone Duo and iPad mini.** Only the iPhone 16 was run.
-- **The app has no menu for SSH.** The script needs a copy of the repository and Python; the installed app does not carry it.
+- **The 0.5.37 app has no menu for SSH.** The script needs a copy of the repository and Python. The next release adds **Phone > Jailbreak > Open SSH**, which does the same and opens an `ssh` window.
 
 ## A network that blocks the sources
 
