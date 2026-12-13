@@ -376,13 +376,14 @@ do_prepare() {
   [ "$DRY" = 1 ] || [ -d "$gpu_bundle" ] || die "GPU driver bundle not found. Re-run ./setup/create-vm.sh (its gpu-driver step extracts it), or
      • copy one to $VSETUP_RELEASE/AppleParavirtGPUMetalIOGPUFamily.bundle,
      • or set GPU_DRIVER_BUNDLE=/path/to/AppleParavirtGPUMetalIOGPUFamily.bundle"
-  # Keep partial work for inspection before preparing a fresh tree from the IPSWs. Not beside the
-  # new one: fw prepare refuses to start while any folder in the VM's has "Restore" in its name.
+  # Keep partial work for inspection before preparing a fresh tree from the IPSWs. Outside the VM's
+  # folder: fw prepare refuses to start while any folder in it has "Restore" in its name, and the
+  # Windows maker copies the whole folder.
   local tree backup
   for tree in "$VM"/*_Restore "$VM/FirmwareOriginals"; do
     [ -e "$tree" ] || continue
-    dry mkdir -p "$VM/.incomplete-trees"
-    backup=$VM/.incomplete-trees/$(basename "$tree")-$(date -u +%Y%m%dT%H%M%S%N)-$$
+    dry mkdir -p "$VSETUP_DEVICES/.incomplete-trees/$NAME"
+    backup=$VSETUP_DEVICES/.incomplete-trees/$NAME/$(basename "$tree")-$(date -u +%Y%m%dT%H%M%S%N)-$$
     while [ -e "$backup" ]; do backup=$backup-1; done
     log "  preserving the unfinished $(basename "$tree") at $backup"
     dry mv -- "$tree" "$backup"
@@ -395,7 +396,26 @@ do_prepare() {
   dry rm -f "$VM/.patch-started"
 }
 
+# The OpenGL ES renderer's key in the paravirtual GPU's driver entry (kernel-cfw-paravirt_gles_renderer)
+# keeps the SSH ramdisk, which boots the kernel fw patch makes, from presenting its USB device: the
+# exporter waits for it until the cfw step gives up (seen 2026-12-13 on iOS 27.0.1 with cloudOS 26.4;
+# the same phone without that one patch got past it). So fw patch leaves it out. The installed kernel
+# gets the key at the phone's first start on Windows, through vphoned, as Phone > Turn on OpenGL ES
+# does (vphone-ctl.ps1, Enable-VphoneGLES); $VM/.opengles-pending asks for that. (cfw update-kernel
+# would do it here, but it stops on Linux after re-patching.) Only on a VM whose patch choice is the
+# preset's: a choice of the user's own is not changed.
+GLES_PATCH=kernel-cfw-paravirt_gles_renderer
+defer_gles() {
+  if [ -e "$VM/PatchSelection.plist" ] && [ "$(grep -c '<string>' "$VM/PatchSelection.plist")" != 1 ] && [ ! -e "$VM/.opengles-pending" ]; then
+    log "  the VM has its own patch choice: $GLES_PATCH is left as it chose"
+    return 0
+  fi
+  dry "$VC" fw set-patches -l "$VSETUP_DEVICES" "$NAME" --block "$GLES_PATCH"
+  [ "$DRY" = 1 ] || : > "$VM/.opengles-pending"
+}
+
 do_patch() {
+  defer_gles
   # iOS 27 pairings need the seal patcher, which mounts the restore ramdisk read-write through
   # linux-apfs-rw (root). A 26.x pairing patches as the user. (The restore TXM's pre-check for
   # the SSH ramdisk is not this step: restore-tree-mode.sh ssh applies it in the cfw step.)
@@ -539,6 +559,11 @@ do_cfw() {
   dry "$T/ssh-ramdisk.sh" 'sync; /sbin/umount /mnt2; /sbin/umount /mnt6; /sbin/umount /mnt1; sync'
   dry "$T/dfu-stop.sh" "$VM"     # the flip below edits Disk.img: no VM may have it open
   dry "$VC" cfw flip-snapshot "$VM/Disk.img"
+  # The ramdisk is done: the record goes back to the preset's choice (defer_gles). The OpenGL ES key
+  # reaches the installed kernel at the first start ($VM/.opengles-pending stays).
+  if [ -e "$VM/.opengles-pending" ]; then
+    dry "$VC" fw set-patches -l "$VSETUP_DEVICES" "$NAME" >/dev/null
+  fi
   dry python3 "$T/nvram-autoboot.py" "$VM/nvram.bin" --auto-boot true
   dry "$T/restore-tree-mode.sh" "$VSETUP_DEVICES" "$NAME" full
   # LLB's half of the scale; the guest device tree's half needs the running guest (first boot).

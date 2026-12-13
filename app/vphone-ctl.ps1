@@ -1248,6 +1248,16 @@ public struct RECT { public int L, T, R, B; }
         }
         if ($p.first) {
             try { [void](Sync-VphoneClock) } catch {}
+            # A phone made with 0.5.36 or later has its OpenGL ES key put in here, at its first start:
+            # the maker leaves it out of the kernel the SSH ramdisk starts (vphone-linux create-vm.sh,
+            # defer_gles) and leaves .opengles-pending. It takes effect at the next start.
+            $pending = $(if ($p.folder) { Join-Path $p.folder '.opengles-pending' })
+            if ($pending -and (Test-Path -LiteralPath $pending)) {
+                try {
+                    $a.text = [string](Enable-VphoneGLES)
+                    Remove-Item -LiteralPath $pending -Force
+                } catch { $a.text = "OpenGL ES was not turned on: $_. Use Phone > Turn on OpenGL ES..." }
+            }
             # iOS kills an app that takes too long to draw its first screen. Emulated, heavy apps do, so
             # give them ten times as long. SpringBoard reads this when it next starts.
             try {

@@ -17,10 +17,18 @@
   out: upstream's flush of the disk on every transaction, which its author describes as a large
   slowdown, and the build fix that only that flush needed. The module was built for WSL's
   6.18.58.1 kernel.
+- Making a phone works again. Since 0.5.32 the maker's kernel patch that gives the phone an
+  OpenGL ES renderer (`kernel-cfw-paravirt_gles_renderer`) also went into the kernel the SSH ramdisk
+  starts, and with it the ramdisk never showed its USB device: a new phone stopped with "the SSH
+  ramdisk did not answer in 30 min". The maker now leaves the patch out, and the window puts the
+  same key into the installed kernel at the phone's first start, as **Phone > Turn on OpenGL ES...**
+  does; OpenGL ES works from the second start. Found on 2026-12-13 with an iPhone 16 (iOS 27.0.1,
+  cloudOS 26.4): with the patch the ramdisk's device never appeared, twice; without it the phone
+  was made, its first start reached the Home Screen and changed the kernel.
 - The maker can prepare the firmware again after a patch step that did not finish. It kept the
   unfinished trees beside the new one, and `fw prepare` refuses to start while any folder there has
   "Restore" in its name, so the run stopped with "A restore tree already exists". They are now
-  kept in the phone's `.incomplete-trees` folder.
+  kept in WSL, in `.incomplete-trees` beside the phone's folder, and are not copied to Windows.
 - Two fixes from vphone-cli after 2.17.1, ported into the maker by hand. Apps whose code is in
   Apple's trust cache and in ours keep Apple's flags, which development-signed apps need to launch
   (upstream `f086cada`). iOS 27 saves app snapshots, such as the cards of the app switcher, in an
