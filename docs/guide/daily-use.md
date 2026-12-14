@@ -60,8 +60,9 @@ what was checked and what does not work. In short:
   with its checks already relaxed.
 - **Phone > Jailbreak > Remove...** takes that folder and every package in it away again, in
   about 10 seconds and without a restart.
-- Tweaks do not work: ElleKit, the injector they need, makes iOS kill Settings and the shell.
-  **Remove...** undoes it.
+- Tweaks need **Phone > Jailbreak > Fix tweak signatures** (from the next release) after each
+  install. Without it, ElleKit, the injector they need, makes iOS kill Settings and the shell.
+  **Remove...** undoes it either way.
 
 Packages are other people's software and can stop the phone from starting. Use
 **Phone > Export phone...** first if you want a way back. A restart from inside iOS works from

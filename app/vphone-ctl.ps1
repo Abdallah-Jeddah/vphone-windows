@@ -8,6 +8,7 @@
 #   vphone-ctl.ps1 -Screenshot out.jpg
 #   vphone-ctl.ps1 -Rpc method -Params '{"k":"v"}'
 #   vphone-ctl.ps1 -OpenGLES         turn OpenGL ES on in a phone made before 0.5.32
+#   vphone-ctl.ps1 -FixTweaks        give a jailbreak's tweak libraries CS_ADHOC, so tweaks load
 #   vphone-ctl.ps1 -Attend           the phone's window: menu bar, picture, status bar; waits for
 #                                    boot, then syncs the clock and unlocks
 #   vphone-ctl.ps1 -Bar              the same window for a phone that is already running
@@ -17,7 +18,7 @@
 param(
     [int]$Port = 4456,
     [string]$Button, [switch]$Unlock, [switch]$Clock, [switch]$Stop,
-    [string]$Install, [string]$Launch, [string]$Screenshot, [string]$Rpc, [string]$Params = '{}', [switch]$OpenGLES,
+    [string]$Install, [string]$Launch, [string]$Screenshot, [string]$Rpc, [string]$Params = '{}', [switch]$OpenGLES, [switch]$FixTweaks,
     [switch]$Attend, [switch]$Bar, [int]$QemuPid = 0, [string]$DropFile, [string]$VM, [int]$Qmp = 4455, [int]$Control = 0
 )
 $ErrorActionPreference = 'Stop'
@@ -392,6 +393,146 @@ function Enable-VphoneSsh([string]$Alias) {
     @{ ssh = $ssh.Source; key = $key; sshPort = $sshPort; alias = $Alias; known = $known }
 }
 
+# Phone > Jailbreak > Fix tweak signatures. Packages sign their libraries with ldid, without a CMS
+# blob and without the CS_ADHOC flag. With the phone's TXM patch, iOS kills an app, SpringBoard or
+# a shell that loads such a library ("CODESIGNING", "Invalid Page"), so ElleKit and every tweak
+# end the processes they go into. vphone-cli 2.20.0 sets CS_ADHOC on them inside the phone
+# (VPhoneGuestComponents/Shared/RootHideDylibSignature.c); phones made with 2.17.1's components do
+# not, so this does the same from here. Every library and bundle (MH_DYLIB, MH_BUNDLE) of the
+# jailbreak, outside its apps, whose CodeDirectories lack CS_ADHOC and that has no CMS signature
+# gets the flag. Only that word changes. The new file takes the old one's name under a new inode,
+# as upstream does, and the base system's own libraries, which have the flag, are left alone.
+# Numbers are written in decimal: Windows PowerShell reads 0xCAFEBABE as a negative Int32.
+function Read-VphoneBytes([string]$Path, [long]$Offset, [int]$Count) {
+    $r = Invoke-Vphoned 'files.read' @{ path = $Path; binary = $true; offset = $Offset; limit = $Count } 60000
+    , [Convert]::FromBase64String([string]$r.content)
+}
+function Get-BigEndian32([byte[]]$B, [long]$At) {
+    [long](([long]$B[$At] -shl 24) -bor ([long]$B[$At + 1] -shl 16) -bor ([long]$B[$At + 2] -shl 8) -bor [long]$B[$At + 3])
+}
+# The file offsets of the CodeDirectory flag words that need CS_ADHOC, with their new values.
+function Get-VphoneAdhocFixes([string]$Path) {
+    $fixes = @()
+    $head = Read-VphoneBytes $Path 0 4096
+    if ($head.Length -lt 32) { return , $fixes }
+    $magic = Get-BigEndian32 $head 0
+    $slices = @()
+    if ($magic -eq 3405691582 -or $magic -eq 3405691583) {
+        # fat_arch (20 bytes, offset at 8) or fat_arch_64 (32 bytes, 64-bit offset at 8)
+        $n = Get-BigEndian32 $head 4
+        for ($k = 0; $k -lt $n -and $k -lt 16; $k++) {
+            if ($magic -eq 3405691582) { $slices += Get-BigEndian32 $head (8 + $k * 20 + 8) }
+            else { $slices += (Get-BigEndian32 $head (8 + $k * 32 + 8)) * 4294967296 + (Get-BigEndian32 $head (8 + $k * 32 + 12)) }
+        }
+    } elseif ([BitConverter]::ToUInt32($head, 0) -eq 4277009103) { $slices = @([long]0) }
+    else { return , $fixes }
+    foreach ($s in $slices) {
+        $h = Read-VphoneBytes $Path $s 32
+        if ($h.Length -lt 32 -or [BitConverter]::ToUInt32($h, 0) -ne 4277009103) { continue }
+        $type = [BitConverter]::ToUInt32($h, 12)
+        if ($type -ne 6 -and $type -ne 8) { continue }  # MH_DYLIB, MH_BUNDLE; executables keep theirs
+        $ncmds = [BitConverter]::ToUInt32($h, 16); $size = [BitConverter]::ToUInt32($h, 20)
+        if ($size -gt 1MB) { continue }
+        $cmds = Read-VphoneBytes $Path ($s + 32) $size
+        $p = 0; $sigOff = [long]-1; $sigLen = [long]0
+        for ($c = 0; $c -lt $ncmds -and $p + 16 -le $cmds.Length; $c++) {
+            $cmd = [BitConverter]::ToUInt32($cmds, $p); $len = [BitConverter]::ToUInt32($cmds, $p + 4)
+            if ($len -lt 8) { break }
+            if ($cmd -eq 29) { $sigOff = [long][BitConverter]::ToUInt32($cmds, $p + 8); $sigLen = [long][BitConverter]::ToUInt32($cmds, $p + 12) }  # LC_CODE_SIGNATURE
+            $p += $len
+        }
+        if ($sigOff -lt 0 -or $sigLen -lt 12 -or $sigLen -gt 8MB) { continue }
+        $sig = Read-VphoneBytes $Path ($s + $sigOff) $sigLen
+        if ($sig.Length -lt 12 -or (Get-BigEndian32 $sig 0) -ne 4208856256) { continue }  # embedded signature
+        $count = Get-BigEndian32 $sig 8
+        $cms = $false; $dirs = @()
+        for ($k = 0; $k -lt $count -and 20 + $k * 8 -le $sig.Length; $k++) {
+            $t = Get-BigEndian32 $sig (12 + $k * 8); $o = Get-BigEndian32 $sig (16 + $k * 8)
+            if ($o + 16 -gt $sig.Length) { continue }
+            if ($t -eq 65536 -and (Get-BigEndian32 $sig ($o + 4)) -gt 8) { $cms = $true }  # a CMS blob with content
+            if (($t -eq 0 -or ($t -ge 4096 -and $t -lt 4101)) -and (Get-BigEndian32 $sig $o) -eq 4208856066) { $dirs += $o }  # CodeDirectory
+        }
+        if ($cms) { continue }
+        foreach ($o in $dirs) {
+            $flags = Get-BigEndian32 $sig ($o + 12)
+            if (-not ($flags -band 2)) { $fixes += , @(($s + $sigOff + $o + 12), ($flags -bor 2)) }  # CS_ADHOC
+        }
+    }
+    , $fixes
+}
+function Repair-VphoneTweakSignatures {
+    $found = Invoke-Vphoned 'bootstrap.inspect' @{} 60000
+    $roots = @($found.roots | Where-Object { $_ })
+    if (-not $found.installed -or -not $roots.Count) { throw 'there is no jailbreak on this phone: use Phone > Jailbreak > Install Irisin... first' }
+    $root = [string]$roots[0]
+    $lists = @{}
+    $entry = {
+        param([string]$path)
+        $dir = $path.Substring(0, $path.LastIndexOf('/'))
+        if (-not $lists.ContainsKey($dir)) {
+            try { $lists[$dir] = @((Invoke-Vphoned 'files.list' @{ path = $dir } 60000).entries) } catch { $lists[$dir] = @() }
+        }
+        $name = $path.Substring($path.LastIndexOf('/') + 1)
+        @($lists[$dir] | Where-Object { $_.name -ceq $name })[0]
+    }
+    $paths = New-Object Collections.Generic.List[string]
+    $r = Invoke-Vphoned 'files.find' @{ root = $root; pattern = '.dylib'; limit = 1000 } 120000
+    if ($r.truncated) { throw 'the jailbreak has more than 1000 libraries; this does not go through so many' }
+    foreach ($m in @($r.matches)) { if ([string]$m -clike '*.dylib') { $paths.Add([string]$m) } }
+    # Frameworks and settings bundles keep their code in a file named like the folder.
+    foreach ($d in '/Library/Frameworks', '/Library/PreferenceBundles') {
+        try { $items = @((Invoke-Vphoned 'files.list' @{ path = $root + $d } 60000).entries) } catch { $items = @() }
+        foreach ($e in $items) {
+            if ($e.is_directory -and ($e.name -like '*.framework' -or $e.name -like '*.bundle')) {
+                $paths.Add("$root$d/$($e.name)/$([IO.Path]::GetFileNameWithoutExtension($e.name))")
+            }
+        }
+    }
+    $checked = 0; $changed = 0; $failed = @()
+    $work = Join-Path $env:TEMP ('vphone-tweaks-' + [Guid]::NewGuid().ToString('N'))
+    [void][IO.Directory]::CreateDirectory($work)
+    try {
+        foreach ($path in $paths) {
+            if ($path.Substring($root.Length).StartsWith('/Applications/')) { continue }
+            $e = & $entry $path
+            if (-not $e -or $e.is_symlink -or $e.is_directory) { continue }
+            try {
+                $fixes = Get-VphoneAdhocFixes $path
+                $checked++
+                if (-not $fixes.Count) { continue }
+                $url = '/v1/files/content?path='
+                $local = Join-Path $work 'file'
+                [void](Invoke-VphonedHttp 'GET' ($url + [Uri]::EscapeDataString($path)) $null 120000 $null $local)
+                $bytes = [IO.File]::ReadAllBytes($local)
+                foreach ($x in $fixes) {
+                    $at = [long]$x[0]; $v = [long]$x[1]
+                    $bytes[$at] = [byte](($v -shr 24) -band 255); $bytes[$at + 1] = [byte](($v -shr 16) -band 255)
+                    $bytes[$at + 2] = [byte](($v -shr 8) -band 255); $bytes[$at + 3] = [byte]($v -band 255)
+                }
+                [IO.File]::WriteAllBytes($local, $bytes)
+                $new = "$path.adhoc-new"; $old = "$path.cmsless"
+                [void](Invoke-VphonedHttp 'PUT' ($url + [Uri]::EscapeDataString($new)) $null 120000 $local)
+                [void](Invoke-Vphoned 'files.chown' @{ path = $new; owner = '0:0' })
+                [void](Invoke-Vphoned 'files.chmod' @{ path = $new; mode = $(if ($e.perm) { [string]$e.perm } else { '755' }) })
+                if ((Get-VphoneAdhocFixes $new).Count) { throw 'the new file did not read back with the flag' }
+                [void](Invoke-Vphoned 'files.rename' @{ from = $path; to = $old })
+                [void](Invoke-Vphoned 'files.rename' @{ from = $new; to = $path })
+                try { [void](Invoke-Vphoned 'files.remove' @{ path = $old }) } catch { }
+                $changed++
+            } catch { $failed += "$($path.Substring($root.Length)): $($_.Exception.Message)" }
+        }
+    } finally { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
+    if ($failed.Count) { throw "$($failed.Count) of $checked libraries could not be changed; the first: $($failed[0])" }
+    if ($changed) {
+        # SpringBoard started before the change; a new one loads the tweaks. Apps that were open
+        # close with it, as on a respring.
+        try { [void](Invoke-Vphoned 'services.kickstart' @{ label = 'com.apple.SpringBoard'; kill = $true; force = $true } 30000) }
+        catch { return "Tweak signatures: $changed of $checked libraries changed; reload the Home Screen to load them" }
+        "Tweak signatures: $changed of $checked libraries changed; Home Screen reloaded"
+    }
+    else { "Tweak signatures: all $checked libraries were already fine" }
+}
+
 function Sync-VphoneClock {
     $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() / 1000.0
     Invoke-Vphoned 'time.clock' @{ time = $now }
@@ -640,7 +781,7 @@ public struct RECT { public int L, T, R, B; }
     # meanwhile. $later runs $what there (its own text, so it sees only its arguments and the
     # functions below), then calls $then here with the result and, if it failed, the reason.
     $iss = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
-    foreach ($name in 'Format-VphonedError', 'Invoke-VphonedHttp', 'Invoke-Vphoned', 'Save-VphoneScreenshot', 'Sync-VphoneClock', 'Get-VphoneApps', 'Invoke-Qmp', 'Get-VphoneFold', 'Switch-VphoneFold', 'Switch-SilentMode', 'Add-VphoneGLESKey', 'Enable-VphoneGLES', 'Enable-VphoneSsh', 'Test-RecoveryMode') {
+    foreach ($name in 'Format-VphonedError', 'Invoke-VphonedHttp', 'Invoke-Vphoned', 'Save-VphoneScreenshot', 'Sync-VphoneClock', 'Get-VphoneApps', 'Invoke-Qmp', 'Get-VphoneFold', 'Switch-VphoneFold', 'Switch-SilentMode', 'Add-VphoneGLESKey', 'Enable-VphoneGLES', 'Enable-VphoneSsh', 'Read-VphoneBytes', 'Get-BigEndian32', 'Get-VphoneAdhocFixes', 'Repair-VphoneTweakSignatures', 'Test-RecoveryMode') {
         $iss.Commands.Add((New-Object Management.Automation.Runspaces.SessionStateFunctionEntry($name, (Get-Item "function:$name").Definition)))
     }
     foreach ($v in @(@('Port', $Port), @('Qmp', $Qmp), @('ErrorActionPreference', 'Stop'))) {
@@ -973,6 +1114,11 @@ public struct RECT { public int L, T, R, B; }
     }
     $i = New-Object Windows.Forms.ToolStripMenuItem; $i.Text = 'Open &SSH'
     $i.Add_Click({ & $jailbreakGo $sshOpen 'SSH opened' @($sshAlias) }.GetNewClosure())
+    [void]$mJailbreak.DropDownItems.Add($i)
+    # Tweaks need it after each install; see Repair-VphoneTweakSignatures. Only the jailbreak's own
+    # libraries change, and only when asked here.
+    $i = New-Object Windows.Forms.ToolStripMenuItem; $i.Text = 'Fix &tweak signatures'
+    $i.Add_Click({ & $jailbreakGo { Repair-VphoneTweakSignatures } 'Tweak signatures checked' @() }.GetNewClosure())
     [void]$mJailbreak.DropDownItems.Add($i)
     [void]$mPhone.DropDownItems.Add($mJailbreak)
     # A phone made before 0.5.32 gives apps no OpenGL ES (see Enable-VphoneGLES). Nothing is
@@ -1569,6 +1715,10 @@ elseif ($Clock) { Sync-VphoneClock | ConvertTo-Json -Compress }
 elseif ($Screenshot) { Save-VphoneScreenshot $Screenshot; "saved $Screenshot" }
 elseif ($OpenGLES) {
     try { Enable-VphoneGLES; exit 0 }
+    catch { $_.Exception.Message; exit 1 }
+}
+elseif ($FixTweaks) {
+    try { Repair-VphoneTweakSignatures; exit 0 }
     catch { $_.Exception.Message; exit 1 }
 }
 elseif ($Rpc) {

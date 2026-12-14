@@ -4,7 +4,8 @@ The **Phone > Jailbreak** menu puts a package manager, a Unix base system and an
 phone made by this project. This page explains what it does, how to use it, what works and what
 does not. Everything here was tried on the test PC (Intel Core i9-14900F, NVIDIA RTX 4080 SUPER,
 Windows 11) on 2026-12-13, on an iPhone 16 with iOS 27.0.1 and an iPhone Duo with iOS 27.1.0,
-with releases 0.5.37 and 0.5.38. The iPad mini was not tried.
+with releases 0.5.37 and 0.5.38, and with the code that comes next for tweaks. The iPad mini was
+not tried.
 
 ## What it is
 
@@ -31,6 +32,8 @@ runs inside iOS as root:
   with about 90 packages installed, and needs no restart.
 - **Phone > Jailbreak > Open SSH** (from 0.5.38) opens a window with `ssh` logged in to the
   phone. See [SSH](#ssh) below.
+- **Phone > Jailbreak > Fix tweak signatures** (from the next release) marks the jailbreak's
+  libraries so that iOS lets tweaks load. See [Tweaks](#tweaks-do-not-work) below.
 
 Nothing outside the folder is changed, so **Remove...** returns the phone to how it was, apart
 from what a package changed outside the folder on its own.
@@ -131,26 +134,58 @@ echo "deb [signed-by=/usr/share/keyrings/owngoal-procursus.gpg] https://stripe.o
 Then `apt update` and `apt install` work (`tree` was installed this way). The OwnGoal Packages
 source is not signed; install its packages in Irisin.
 
-## Tweaks do not work
+## Tweaks {#tweaks-do-not-work}
 
 Tweaks are packages that inject code into other apps or into SpringBoard. They need an injector,
-here **ElleKit**, which many tweaks depend on (often as `mobilesubstrate`). **Do not install
-ElleKit or anything that depends on it.**
+here **ElleKit**, which many tweaks depend on (often as `mobilesubstrate`). On this phone they
+work only after **Phone > Jailbreak > Fix tweak signatures** (from the next release), and that
+has to be run again after each package that brings libraries. Up to 0.5.39 this page said tweaks
+did not work at all, and gave the wrong reason; the reason is below.
 
-What happened: ElleKit was installed with Choicy, a tweak settings app, on the iPhone 16, and on
-its own on the iPhone Duo. Its loader then went into every new process, and iOS killed each of
-them at start with a code-signing fault ("CODESIGNING", "Invalid Page"):
+**What goes wrong.** Packages sign their libraries with `ldid`: a signature with the code's
+hashes but without a certificate (no CMS blob) and without the `CS_ADHOC` flag. The phone's code
+signing checks, as the maker patches them, refuse such a library inside the jailbreak's folder.
+Each process that loads one is killed as it starts, with "CODESIGNING" and "Invalid Page" in its
+crash report. ElleKit's loader goes into nearly every new process, so after it is installed:
 
-- Settings no longer opened;
-- `dash` was killed, so the SSH server dropped every login and dpkg could not run package
-  scripts. Removing the tweak in Irisin then failed with "Operation failed".
+- Settings no longer opens;
+- `dash` is killed, so the SSH server drops every login and dpkg cannot run package scripts.
+  Removing a package in Irisin then fails with "Operation failed".
 
-The phone's kernel still enforces code signing on memory pages, and ElleKit's hooks change code
-pages. So tweak injection does not work on this phone as made.
+vphone-cli found the same and, in its release 2.20.0, sets `CS_ADHOC` on such libraries inside
+the phone. Phones made by this project have vphone-cli 2.17.1's components, which do not, so the
+window does it from the PC.
 
-**The way back is Phone > Jailbreak > Remove...** It does not need the shell. On the Duo it
-removed the folder in 8 seconds, and Settings opened again at once, without a restart. That also
-removes every other package; install Irisin and the base system again after it.
+**Fix tweak signatures** looks at every library and bundle in the jailbreak's folder (outside its
+apps): the `.dylib` files, `Library/Frameworks` and `Library/PreferenceBundles`. Where a
+signature has no CMS blob and lacks `CS_ADHOC`, it sets that one flag and nothing else. The
+changed file is written beside the old one and takes its name, so running processes keep the old
+copy. Then it restarts SpringBoard, as a respring does, so the tweaks load; the phone comes back
+locked. The status bar says how many libraries were changed. On the iPhone 16 it checked 68
+libraries in 5 seconds when nothing needed changing.
+
+To install tweaks:
+
+1. Install them in Irisin as any other package.
+2. **Phone > Jailbreak > Fix tweak signatures.** Wait for "Tweak signatures: ... Home Screen
+   reloaded" in the status bar.
+3. If Irisin reported errors for the install, its package scripts were killed before the fix.
+   Log in as root (see [Root](#root)) and run `dpkg --configure -a`. This was not needed in
+   testing.
+
+**What was tried** (iPhone 16, iOS 27.0.1, 2026-12-13): ElleKit 1.2-3 and then Choicy 1.5.3-2
+with PreferenceLoader 2.2.8 and AltList 1.0.11 were installed with `dpkg` as root. Before the
+fix, Settings was killed at start each time. After it, Settings opened, SSH logins worked, the
+loader log showed the tweak loader loaded in SpringBoard, Settings, `dash` and `sshd`, and
+Choicy's **Launch Without Tweaks** appeared when an app icon was held: the tweak was running in
+SpringBoard. Choicy's own page did not appear in Settings, where PreferenceLoader should put it;
+why is not known. Installing tweaks through Irisin's queue and then fixing them, and any tweak
+other than Choicy, were not tried.
+
+**The way back is still Phone > Jailbreak > Remove...** It does not need the shell. On the Duo,
+with ElleKit installed and not fixed, it removed the folder in 8 seconds, and Settings opened
+again at once, without a restart. That also removes every other package; install Irisin and the
+base system again after it.
 
 ## When something goes wrong
 
@@ -165,10 +200,10 @@ says so.
 | The queue runs for more than 10 minutes | The screen locked or Irisin went to the background. Unlock the phone (**Ctrl+H**) and bring Irisin to the front; the queue goes on. Do not shut the phone down while it runs. |
 | The screen stays black after the base system is installed | Irisin reloaded the Home Screen. Press Home (**Ctrl+H**). |
 | Status bar: "Did not work: there is no jailbreak on this phone" | Use **Phone > Jailbreak > Install Irisin...** first. |
-| Status bar: "Did not work: the phone has no SSH server yet" | Install the base system in Irisin (see [Install the base system](#install-the-base-system)). If it is installed already, ElleKit may be killing the server: see the ElleKit row below. |
+| Status bar: "Did not work: the phone has no SSH server yet" | Install the base system in Irisin (see [Install the base system](#install-the-base-system)). If it is installed already, a tweak may be killing the server: see the row on Settings below. |
 | Status bar: "Did not work: Windows' OpenSSH client is not installed" | Settings > System > Optional features > View features (or Add a feature) > **OpenSSH Client**. Then use **Open SSH** again. |
 | The ssh window closes at once; run by hand, `ssh` says "Host key verification failed" | 0.5.38 after **Remove...** and a new install. Update to 0.5.39 or later, or run `ssh-keygen -R vphone-<phone folder name>` once and use the menu again. |
-| Settings does not open, the ssh window closes at once ("Connection closed"), and removing a package in Irisin says "Operation failed" | ElleKit or a tweak is installed. Use **Phone > Jailbreak > Remove...**, answer Yes, and wait about 10 seconds; Settings works again without a restart. Then install Irisin and the base system again, without tweaks. See [Tweaks do not work](#tweaks-do-not-work). |
+| Settings does not open, the ssh window closes at once ("Connection closed"), and removing a package in Irisin says "Operation failed" | ElleKit or a tweak is installed and its libraries lack `CS_ADHOC`. Use **Phone > Jailbreak > Fix tweak signatures** (from the next release). If that does not help, use **Phone > Jailbreak > Remove...**, answer Yes, and wait about 10 seconds; Settings works again without a restart. See [Tweaks](#tweaks-do-not-work). |
 | `sudo` asks for a password | `mobile` has none. Log in as root instead: `python tools\phone-ssh.py --root` (see [Root](#root)). |
 | `apt install` says "Unable to locate package" | `apt` has no sources of its own; Irisin's list is separate. Add the Stripe source as root (see [Root](#root)), then `apt update`. |
 | `apt update` says `NO_PUBKEY C9756E31F18222F9` or "is not signed" | The source line has no `signed-by`. Use the line in [Root](#root), with `[signed-by=/usr/share/keyrings/owngoal-procursus.gpg]`. |
@@ -191,7 +226,8 @@ Checked on 2026-12-13 on the test PC:
 | Open SSH as `mobile` | yes | yes |
 | Root over SSH, `apt` with a signed source | yes | not tried |
 | Kept after a shutdown and a start | yes | not tried |
-| ElleKit | breaks Settings and the shell | breaks Settings and the shell |
+| ElleKit, as installed | breaks Settings and the shell | breaks Settings and the shell |
+| ElleKit and Choicy after Fix tweak signatures | yes: Settings, SSH and the tweak in SpringBoard work | not tried |
 | Remove... | yes, 11 s | yes, 8 s, also with ElleKit installed |
 
 Not checked:
@@ -199,5 +235,8 @@ Not checked:
 - Clicking the menu items by hand. The tests ran the same calls the menu makes, and the
   **Open SSH** handler from the window's own script.
 - The iPad mini.
-- Whether any tweak works with another injector, or with a different kernel patch.
+- Tweaks installed through Irisin's queue and then fixed (the test installed them with `dpkg`),
+  and any tweak other than Choicy. Choicy's page in Settings did not appear.
+- **Fix tweak signatures** clicked in the menu: the test ran its code the way the window runs it,
+  from a background runspace with the window's function list.
 - Long use: only installs, logins and a few commands were tried.

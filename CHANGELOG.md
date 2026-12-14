@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Phone > Jailbreak > Fix tweak signatures** (and `vphone-ctl.ps1 -FixTweaks`): tweaks load.
+  Package libraries signed with `ldid` have no CMS blob and no `CS_ADHOC` flag, and the phone's
+  code signing kills any process that loads one from the jailbreak's folder ("CODESIGNING",
+  "Invalid Page"). The item sets `CS_ADHOC` on such libraries and bundles in the jailbreak,
+  writes each as a new file under the old name, and restarts SpringBoard. vphone-cli 2.20.0 does
+  the same inside the phone; phones made here have 2.17.1's components. Checked on 2026-12-13 on
+  an iPhone 16 with iOS 27.0.1: with ElleKit and Choicy installed, Settings was killed before and
+  opened after, SSH worked, and Choicy's **Launch Without Tweaks** appeared in SpringBoard.
+  Choicy's page in Settings did not. It has to be run after each install of a tweak. Not checked:
+  a click on the menu item itself, tweaks installed through Irisin's queue, other tweaks.
+
+### Changed
+
+- The [Jailbreak](docs/guide/jailbreak.md) page: tweaks work after the new item. Its earlier
+  reason for the crash (ElleKit changing code pages) was wrong; the cause is the missing flag.
+
 ## 0.5.39 — 2026-12-13
 
 ### Fixed

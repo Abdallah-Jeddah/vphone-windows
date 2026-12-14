@@ -71,6 +71,13 @@ As root, `apt` works, with one more step. Irisin keeps its own list of sources, 
 
 ## Tweaks break the phone
 
+(Correction, 2026-12-13, later the same day: the cause given below is wrong. The libraries that
+packages bring are signed with `ldid`, without a certificate and without the `CS_ADHOC` flag,
+and the phone's code signing refuses them. vphone-cli 2.20.0 found the same and sets the flag
+inside the phone. The window's **Phone > Jailbreak > Fix tweak signatures**, after 0.5.39, does
+it from the PC, and with it ElleKit and Choicy worked on the iPhone 16. See the
+[Jailbreak](https://atomsprout.com/vphone-windows/docs/guide/jailbreak#tweaks-do-not-work) page.)
+
 Tweaks are packages that inject code into other apps or into SpringBoard. They need an injector, here **ElleKit**, which many tweaks depend on.
 
 On the iPhone 16, Choicy was installed with Irisin. It is a tweak settings app, and Irisin brought ElleKit, PreferenceLoader and AltList along with it. The install itself completed. After the Home Screen reloaded, Settings no longer opened. The SSH server took connections and dropped them before the first byte.
