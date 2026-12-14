@@ -478,7 +478,11 @@ function Show-FirstStart {
 }
 trap { if ($Gui){ Show-Note "$_" 'Error' }; break }
 $ctl = Join-Path $PSScriptRoot 'vphone-ctl.ps1'
-if ($Stop) { & $ctl -Port $Vsock -Stop; exit $LASTEXITCODE }
+if ($Stop) {
+    $global:LASTEXITCODE = 0
+    & $ctl -Port $Vsock -Qmp $Qmp -Stop
+    exit $(if ($null -eq $global:LASTEXITCODE) { 0 } else { [int]$global:LASTEXITCODE })
+}
 $packagedQemu = Join-Path $PSScriptRoot 'bin\qemu-system-aarch64.exe'
 if (Test-Path -LiteralPath $packagedQemu -PathType Leaf) {
     if (-not $PSBoundParameters.ContainsKey('Qemu')) { $Qemu = $packagedQemu }
