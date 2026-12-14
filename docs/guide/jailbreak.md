@@ -4,7 +4,7 @@ The **Phone > Jailbreak** menu puts a package manager, a Unix base system and an
 phone made by this project. This page explains what it does, how to use it, what works and what
 does not. Everything here was tried on the test PC (Intel Core i9-14900F, NVIDIA RTX 4080 SUPER,
 Windows 11) on 2026-12-13, on an iPhone 16 with iOS 27.0.1 and an iPhone Duo with iOS 27.1.0,
-with releases 0.5.37 and 0.5.38, and with the code that comes next for tweaks. The iPad mini was
+with releases 0.5.37 and 0.5.38, and for tweaks with the code of 0.5.40. The iPad mini was
 not tried.
 
 ## What it is
@@ -32,7 +32,7 @@ runs inside iOS as root:
   with about 90 packages installed, and needs no restart.
 - **Phone > Jailbreak > Open SSH** (from 0.5.38) opens a window with `ssh` logged in to the
   phone. See [SSH](#ssh) below.
-- **Phone > Jailbreak > Fix tweak signatures** (from the next release) marks the jailbreak's
+- **Phone > Jailbreak > Fix tweak signatures** (from 0.5.40) marks the jailbreak's
   libraries so that iOS lets tweaks load. See [Tweaks](#tweaks-do-not-work) below.
 
 Nothing outside the folder is changed, so **Remove...** returns the phone to how it was, apart
@@ -138,7 +138,7 @@ source is not signed; install its packages in Irisin.
 
 Tweaks are packages that inject code into other apps or into SpringBoard. They need an injector,
 here **ElleKit**, which many tweaks depend on (often as `mobilesubstrate`). On this phone they
-work only after **Phone > Jailbreak > Fix tweak signatures** (from the next release), and that
+work only after **Phone > Jailbreak > Fix tweak signatures** (from 0.5.40), and that
 has to be run again after each package that brings libraries. Up to 0.5.39 this page said tweaks
 did not work at all, and gave the wrong reason; the reason is below.
 
@@ -203,7 +203,7 @@ says so.
 | Status bar: "Did not work: the phone has no SSH server yet" | Install the base system in Irisin (see [Install the base system](#install-the-base-system)). If it is installed already, a tweak may be killing the server: see the row on Settings below. |
 | Status bar: "Did not work: Windows' OpenSSH client is not installed" | Settings > System > Optional features > View features (or Add a feature) > **OpenSSH Client**. Then use **Open SSH** again. |
 | The ssh window closes at once; run by hand, `ssh` says "Host key verification failed" | 0.5.38 after **Remove...** and a new install. Update to 0.5.39 or later, or run `ssh-keygen -R vphone-<phone folder name>` once and use the menu again. |
-| Settings does not open, the ssh window closes at once ("Connection closed"), and removing a package in Irisin says "Operation failed" | ElleKit or a tweak is installed and its libraries lack `CS_ADHOC`. Use **Phone > Jailbreak > Fix tweak signatures** (from the next release). If that does not help, use **Phone > Jailbreak > Remove...**, answer Yes, and wait about 10 seconds; Settings works again without a restart. See [Tweaks](#tweaks-do-not-work). |
+| Settings does not open, the ssh window closes at once ("Connection closed"), and removing a package in Irisin says "Operation failed" | ElleKit or a tweak is installed and its libraries lack `CS_ADHOC`. Use **Phone > Jailbreak > Fix tweak signatures** (from 0.5.40). If that does not help, use **Phone > Jailbreak > Remove...**, answer Yes, and wait about 10 seconds; Settings works again without a restart. See [Tweaks](#tweaks-do-not-work). |
 | `sudo` asks for a password | `mobile` has none. Log in as root instead: `python tools\phone-ssh.py --root` (see [Root](#root)). |
 | `apt install` says "Unable to locate package" | `apt` has no sources of its own; Irisin's list is separate. Add the Stripe source as root (see [Root](#root)), then `apt update`. |
 | `apt update` says `NO_PUBKEY C9756E31F18222F9` or "is not signed" | The source line has no `signed-by`. Use the line in [Root](#root), with `[signed-by=/usr/share/keyrings/owngoal-procursus.gpg]`. |

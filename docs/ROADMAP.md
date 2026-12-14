@@ -16,7 +16,7 @@ games follow, unchanged in content.
 Each milestone below is a version with a goal, a way to tell it is done, and a list of open
 tasks. Dates are not promised. Tick marks show what is done.
 
-## Where it stands (0.5.39, 2026-12-13)
+## Where it stands (0.5.40, 2026-12-13)
 
 What there is now, beside the numbers below (which are from 0.5.10 and were not measured again):
 
@@ -27,7 +27,9 @@ What there is now, beside the numbers below (which are from 0.5.10 and were not 
   then a shutdown and a new start. ClassiCube reaches a generated world; the other checks
   mostly stopped at first screens. Phira has text and sliding-panel defects. This pass used
   only NVIDIA and an iPhone 16 with iOS 27.0.1; see [compatibility](compatibility.md#why-opengl-es-fails).
-- **Phone > Jailbreak** installs and removes the Irisin package manager (0.5.25); no package was tried.
+- **Phone > Jailbreak** installs and removes the Irisin package manager (0.5.25). The OwnGoal base
+  system (90 packages), SSH (0.5.38) and root were checked on an iPhone 16 and an iPhone Duo;
+  tweaks load after **Fix tweak signatures** (0.5.40). See the [Jailbreak](guide/jailbreak.md) page.
 - A restart from inside iOS brings the phone back (0.5.26).
 - **View > Rotate** turns an iPad mini to real landscape (0.5.28): iOS is told that the device was
   turned. Pressed by hand on an iPad mini on 2026-12-11: the window and iPadOS turned together.
@@ -143,6 +145,7 @@ speed and games.
 | 0.5.37 | A safe mode and a smoke test (released) | `-Safe` and a Start menu shortcut leave out every graphics feature a driver has mishandled, turn the pixel interlock off and use memory copies; a start after a crash offers it. `tools/smoke.py` starts a phone, opens apps, records frame rates and the log, and shuts it down; 0.5.36 and 0.5.37 were checked with it. Safe mode is checked on the NVIDIA test machine only |
 | 0.5.38 | SSH into a jailbroken phone (released) | **Phone > Jailbreak > Open SSH** forwards a port on 127.0.0.1 to the phone's port 22 and installs a key for `mobile`, then opens `ssh`; package installs in Irisin (the OwnGoal base system, 90 packages) and SSH were checked on an iPhone 16. Root over SSH and tweaks are not checked |
 | 0.5.39 | Open SSH after a reinstall; root; a Jailbreak page (released) | Open SSH writes the phone's host key, read through vphoned, to its own known_hosts, so a new install of the base system no longer breaks it; `tools/phone-ssh.py --root`. Checked on an iPhone 16 and an iPhone Duo, with root and `apt` on the iPhone 16. Tweaks do not work: ElleKit's injection is killed by code signing |
+| 0.5.40 | Tweaks load (released) | **Phone > Jailbreak > Fix tweak signatures** sets `CS_ADHOC` on the jailbreak's `ldid`-signed libraries, which the phone's code signing refused (the 0.5.39 line gives the wrong cause), and restarts SpringBoard. Checked on an iPhone 16 with ElleKit and Choicy; tweaks installed through Irisin's queue and other tweaks are not checked |
 | Then | OpenGL ES: ETPad's light maps and Phira's letters | The two drawing faults that reproduce on the test PC. Ranked after the first-start work on 2026-12-12 |
 | Later 0.5.x | More apps | A larger set of unencrypted `.ipa` files is tested and published |
 | Later | Apple TV | Experiments first; see below |

@@ -74,7 +74,7 @@ As root, `apt` works, with one more step. Irisin keeps its own list of sources, 
 (Correction, 2026-12-13, later the same day: the cause given below is wrong. The libraries that
 packages bring are signed with `ldid`, without a certificate and without the `CS_ADHOC` flag,
 and the phone's code signing refuses them. vphone-cli 2.20.0 found the same and sets the flag
-inside the phone. The window's **Phone > Jailbreak > Fix tweak signatures**, after 0.5.39, does
+inside the phone. The window's **Phone > Jailbreak > Fix tweak signatures**, in 0.5.40, does
 it from the PC, and with it ElleKit and Choicy worked on the iPhone 16. See the
 [Jailbreak](https://atomsprout.com/vphone-windows/docs/guide/jailbreak#tweaks-do-not-work) page.)
 
