@@ -312,7 +312,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1
 - **0.5.38,已完成:** **Phone > Jailbreak > Open SSH** 打开一个已登录越狱手机的 `ssh` 窗口(它在 127.0.0.1 上转发一个端口,并为 `mobile` 装好密钥)。在 iPhone 16 上检查了 Irisin 装包和 SSH;所需的基础包见 Daily use。
 - **0.5.39,已完成:** 删除越狱再重装后,**Open SSH** 又能用了(现在校验手机自己的主机密钥);`tools/phone-ssh.py --root` 可以以 `root` 登录。在 iPhone 16 和 iPhone Duo 上测过。Tweak 不能用:ElleKit 会让 iOS 杀掉设置和 shell,**Phone > Jailbreak > Remove...** 可以撤销。详见指南里的 Jailbreak 页面。
 - **0.5.40,已完成:** 用 **Phone > Jailbreak > Fix tweak signatures** 之后 tweak 可以加载:它给越狱目录里的库加上手机代码签名要求的 `CS_ADHOC` 标志(vphone-cli 2.20.0 在手机内部做同样的事)。在 iPhone 16 上用 ElleKit 和 Choicy 检查过;每次装 tweak 后都要再运行一次。上面 0.5.39 一条说的原因是错的。
-- **接下来:** 等测试结果指出原因后修复 AMD 显卡的噪点。原计划的运行速度一步(把寄存器留在 x86 寄存器里)在动手前先做了测量,最多只能快 4% 到 6%,所以没有做,详见路线图。之后的 0.5.x 版本尝试 iPad mini 和更多应用,再往后是 Apple TV。OpenGL ES 的后续工作是 Phira 的文字和拖影、其他显卡,以及 ClassiCube 生成的世界之外的游戏实玩。
+- **接下来**(2026-12-13 定,详见路线图):0.5.41 阅读并回复新的 AMD 报告(RX 7700 XT、RX 9060 XT);0.5.42 修好测试机上能复现的两个游戏的 OpenGL ES 画面问题(ETPad 的黑墙、Phira 的文字);0.5.43 让新手机带上 vphone-cli 2.20.0 的组件,装 tweak 后不用再点菜单。之后是游戏表:每个游戏玩十到十五分钟,先要商定用哪些文件。
 
 不在计划内:登录 Apple ID、App Store、iMessage。虚拟手机过不了苹果的设备验证,目前没有可行的办法。
 

@@ -484,11 +484,11 @@ The plan, with what is realistic and the open tasks for each version, is in
   the jailbreak's libraries the `CS_ADHOC` flag that the phone's code signing asks for (as
   vphone-cli 2.20.0 does inside the phone). Checked on an iPhone 16 with ElleKit and Choicy; it
   has to be run after each tweak install. The 0.5.39 line above had the cause wrong.
-- **Next:** the noise on AMD cards, when reporters' tries show the cause. The running-speed step
-  that was planned (registers kept in x86 registers) was measured before it was built and would give
-  at most 4% to 6%, so it was not built; see the roadmap. iPad mini and more apps follow in a
-  later 0.5.x version, then Apple TV. OpenGL ES follow-up: Phira's text and trails, other GPUs,
-  and games in play beyond ClassiCube's generated world.
+- **Next** (planned 2026-12-13; details in the roadmap): 0.5.41 reads and answers the new AMD
+  reports (RX 7700 XT, RX 9060 XT); 0.5.42 fixes OpenGL ES drawing in two games that fail on the
+  test PC (ETPad's black walls, Phira's letters); 0.5.43 gives new phones vphone-cli 2.20.0's
+  components, so tweaks load without a menu click. Then a table of games played for ten to
+  fifteen minutes each, once the files are agreed.
 
 Not planned: Apple ID sign-in, the App Store and iMessage. A virtual phone does not pass
 Apple's device check and no workable route is known.

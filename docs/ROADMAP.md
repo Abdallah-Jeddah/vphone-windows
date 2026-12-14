@@ -9,9 +9,9 @@ Three goals, in this order of importance:
 2. **Install other apps** from `.ipa` files. Done in 0.2 for files that are not encrypted.
 3. **Run common games.**
 
-One thing comes before all three now: **getting a phone made at all.** The reports after 0.3.1
-were all about the phone-creation step, so the next two versions are about setup. Speed and
-games follow, unchanged in content.
+From 0.3.2 to 0.5.36 the first concern was getting a phone made at all, because the reports
+were about that step. Since 2026-12-11 the use that counts is playing iOS games on a Windows PC,
+so stability and speed in use come first; making a phone gets fixes when reports call for them.
 
 Each milestone below is a version with a goal, a way to tell it is done, and a list of open
 tasks. Dates are not promised. Tick marks show what is done.
@@ -42,14 +42,38 @@ What there is now, beside the numbers below (which are from 0.5.10 and were not 
   ended the emulator about 70 seconds after a start
   ([issue 12](https://github.com/atomsprout/vphone-windows/issues/12)); with the three features
   withheld by hand a reporter's RX 9070 ran without it, and 0.5.34 made that the default for the
-  family; not yet confirmed on a released build. On an RX 5600 XT under AMD's own
+  family. On 2026-12-13 the same reporter ran the released 0.5.35 on the RX 9070: no artifacts,
+  Settings' glass search bar and the dock drawn right. On an RX 5600 XT under AMD's own
   driver iOS drew a black screen until 0.5.35's workarounds, measured by the contributor who
   wrote them; other AMD cards with that driver are unmeasured.
   On an Intel card the graphics
   library works on copies of the phone's memory since 0.5.27, after a report from an Arc A770
   ([issue 40](https://github.com/atomsprout/vphone-windows/issues/40)); not run here on an Intel card.
-- Issues: on 2026-12-11 every open issue was answered and ten were closed. Eight are open and wait
-  for their reporters: 5, 12, 13, 38, 39, 40, 42 and 43.
+- Issues on 2026-12-13: twelve open. 38 and 39 are confirmed fixed by their reporter, who also
+  made a phone from nothing with the released 0.5.34 on a second machine (Intel Core Ultra 9
+  275HX, RTX 5070 Laptop) and measured it (issue 48). 12 is confirmed on 0.5.35 (above). Open
+  with something to do: 49 (RX 7700 XT, not read yet), 46 (RX 9060 XT), 42, 40 (Arc A770).
+  Waiting for reporters: 5 and 13. 43 is a feature request.
+
+## Next versions (planned 2026-12-13)
+
+In this order. Each ships when its "done when" holds on the test PC, or, for hardware we do not
+have, when a reporter has tried it. 0.5.x only: 0.6.0 waits for the owner's word.
+
+| Version | Theme | Done when |
+|---|---|---|
+| 0.5.41 | AMD reports, read and answered | Issue 49's log (RX 7700 XT, an RDNA 3 card that 0.5.34's defaults do not cover) and issue 46's (RX 9060 XT) are read; if they show the same driver fault as the RX 9000 reports, the safe set becomes the default for those cards too. Issues 12, 38 and 39 are closed with their reporters' confirmations. No release if nothing in the app changes |
+| 0.5.42 | OpenGL ES in two games | ETPad's light-mapped walls and ground draw instead of flat black, and Phira's letters are whole. Both reproduce on the test PC. Checked with `tools/try-app.py` and pictures on an iPhone 16 |
+| 0.5.43 | Tweaks without a menu click | New phones get vphone-cli 2.20.0's components, which set `CS_ADHOC` themselves when a tweak loads, so **Fix tweak signatures** is needed only for older phones. Needs vphone-cli 2.20.0's guest files downloaded into the maker (asked first). Also: a tweak installed through Irisin's queue, the iPhone Duo, and why Choicy's page does not show in Settings |
+| Then | A games table | Fifteen to twenty unencrypted game `.ipa` files played ten to fifteen minutes each. Blocked until the files and their source are agreed |
+| Then | Smaller things | The window finds and re-attaches to a running phone after its helper was killed; a game controller tried with real hardware; one of the three games closest to playable profiled |
+
+Kept aside: the start from a saved state (set aside 2026-12-12), Apple Watch (2026-12-10), and a
+faster memory path in the translator (months of work for an unmeasured gain). Details of each
+are further down.
+
+Upstream: two of our fixes could go back (QEMU clearing memory on a restart; vphone-linux's DFU
+waits). No pull request is opened without the owner's word.
 
 
 Numbers from an iPhone 16 on the one test machine (i9-14900F, NVIDIA, 8 guest CPUs):
@@ -146,8 +170,7 @@ speed and games.
 | 0.5.38 | SSH into a jailbroken phone (released) | **Phone > Jailbreak > Open SSH** forwards a port on 127.0.0.1 to the phone's port 22 and installs a key for `mobile`, then opens `ssh`; package installs in Irisin (the OwnGoal base system, 90 packages) and SSH were checked on an iPhone 16. Root over SSH and tweaks are not checked |
 | 0.5.39 | Open SSH after a reinstall; root; a Jailbreak page (released) | Open SSH writes the phone's host key, read through vphoned, to its own known_hosts, so a new install of the base system no longer breaks it; `tools/phone-ssh.py --root`. Checked on an iPhone 16 and an iPhone Duo, with root and `apt` on the iPhone 16. Tweaks do not work: ElleKit's injection is killed by code signing |
 | 0.5.40 | Tweaks load (released) | **Phone > Jailbreak > Fix tweak signatures** sets `CS_ADHOC` on the jailbreak's `ldid`-signed libraries, which the phone's code signing refused (the 0.5.39 line gives the wrong cause), and restarts SpringBoard. Checked on an iPhone 16 with ElleKit and Choicy; tweaks installed through Irisin's queue and other tweaks are not checked |
-| Then | OpenGL ES: ETPad's light maps and Phira's letters | The two drawing faults that reproduce on the test PC. Ranked after the first-start work on 2026-12-12 |
-| Later 0.5.x | More apps | A larger set of unencrypted `.ipa` files is tested and published |
+| Next | See [Next versions](#next-versions-planned-2026-12-13) | AMD reports, OpenGL ES in two games, tweaks without a menu click, a games table |
 | Later | Apple TV | Experiments first; see below |
 
 On 2026-12-08, 0.5.7 was put before faster creation: most recent reports are about phones that
@@ -1031,11 +1054,15 @@ If it is taken up again:
 
 ### Open after 0.5.35, in the order they will be done
 
+(2026-12-13: what is left of this list is in [Next versions](#next-versions-planned-2026-12-13)
+near the top. The first item is done: 0.5.36 fixed making a phone, and issues 38 and 39 were
+confirmed by their reporter.)
+
 The order changed on 2026-12-12: the reports from people who cannot make or start a phone at all
 now come before the drawing faults. Someone who never reaches a Home Screen is lost before they
 see a frame, which weighs more than a wall drawn wrong for someone already playing.
 
-- [ ] First start and making a phone, planned for 0.5.36. Issues 38 (the Recovery ADD event
+- [x] First start and making a phone, planned for 0.5.36. Issues 38 (the Recovery ADD event
       overtakes the DFU REMOVE) and 39 (no offline path for `ssh.tar.gz`) were both answered in
       0.5.21 and are open only because neither reporter has said whether their machine now gets
       through; ask them. Reading issue 38's code again found one thing 0.5.21 left: the waits
@@ -1080,6 +1107,8 @@ translation engine; we merge it regularly. Needed from people with other
 hardware: AMD graphics, Windows 10, a second PC, a real game controller, and osu! played by hand.
 
 Version 0.6.0 waits until several other people's PCs have made a phone from nothing and use it.
+By 2026-12-13 two had said so in issues (41: i7-12700K and RTX 2060; 48: Core Ultra 9 275HX and
+RTX 5070 Laptop), both NVIDIA. The owner decides when that is enough.
 
 ## Not scheduled
 
@@ -1101,7 +1130,10 @@ Version 0.6.0 waits until several other people's PCs have made a phone from noth
 ## Keeping up with upstream
 
 - [ ] Rebase onto newer `qemu-vphone`, reims-vgpu and metal2vulkan regularly; most gains in the
-      translation engine and the graphics stack will come from there.
+      translation engine and the graphics stack will come from there. (2026-12-13: upstream's
+      graphics dropped the Apple paravirtual path on 2026-11-07, so from there changes are picked
+      one by one. vphone-cli is at 2.20.0; we carry 2.17.1's guest components, and took its
+      `CS_ADHOC` fix in 0.5.40 as a menu item.)
 - [ ] Send the Windows build changes upstream so the forks stay small.
 
 ## Smaller things, between versions
