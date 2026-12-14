@@ -152,6 +152,33 @@ pages. So tweak injection does not work on this phone as made.
 removed the folder in 8 seconds, and Settings opened again at once, without a restart. That also
 removes every other package; install Irisin and the base system again after it.
 
+## When something goes wrong
+
+Each row names what you see and what fixed it on the test PC. Where a fix was not tried, the row
+says so.
+
+| What you see | What to do |
+|---|---|
+| Irisin shows a source as **Unavailable**, or packages do not download | The network is blocking the source. On the PC, run `curl.exe -s http://apt.owngoal.dev/`: if the answer is your provider's or router's page, allow `owngoal.dev` and `roothide.github.io` in its security filter (on AT&T, in Smart Home Manager), or use another network. See [Before you start](#before-you-start). |
+| Installing the base package stops with "Some package requirements could not be matched" | Only one of the two OwnGoal sources was added. Add **OwnGoal Stripe**: **Repositories > Add Repository > Add Advanced Source**, URL `https://stripe.owngoal.dev`, suite `1900`, components `main`. |
+| **Add** stays grey when adding a source | The components field shows `main` only as a placeholder. Type `main` into it. |
+| The queue runs for more than 10 minutes | The screen locked or Irisin went to the background. Unlock the phone (**Ctrl+H**) and bring Irisin to the front; the queue goes on. Do not shut the phone down while it runs. |
+| The screen stays black after the base system is installed | Irisin reloaded the Home Screen. Press Home (**Ctrl+H**). |
+| Status bar: "Did not work: there is no jailbreak on this phone" | Use **Phone > Jailbreak > Install Irisin...** first. |
+| Status bar: "Did not work: the phone has no SSH server yet" | Install the base system in Irisin (see [Install the base system](#install-the-base-system)). If it is installed already, ElleKit may be killing the server: see the ElleKit row below. |
+| Status bar: "Did not work: Windows' OpenSSH client is not installed" | Settings > System > Optional features > View features (or Add a feature) > **OpenSSH Client**. Then use **Open SSH** again. |
+| The ssh window closes at once; run by hand, `ssh` says "Host key verification failed" | 0.5.38 after **Remove...** and a new install. Update to 0.5.39 or later, or run `ssh-keygen -R vphone-<phone folder name>` once and use the menu again. |
+| Settings does not open, the ssh window closes at once ("Connection closed"), and removing a package in Irisin says "Operation failed" | ElleKit or a tweak is installed. Use **Phone > Jailbreak > Remove...**, answer Yes, and wait about 10 seconds; Settings works again without a restart. Then install Irisin and the base system again, without tweaks. See [Tweaks do not work](#tweaks-do-not-work). |
+| `sudo` asks for a password | `mobile` has none. Log in as root instead: `python tools\phone-ssh.py --root` (see [Root](#root)). |
+| `apt install` says "Unable to locate package" | `apt` has no sources of its own; Irisin's list is separate. Add the Stripe source as root (see [Root](#root)), then `apt update`. |
+| `apt update` says `NO_PUBKEY C9756E31F18222F9` or "is not signed" | The source line has no `signed-by`. Use the line in [Root](#root), with `[signed-by=/usr/share/keyrings/owngoal-procursus.gpg]`. |
+| iOS does not start after a package was installed | Not seen in testing. **Remove...** needs a running iOS, so go back to the copy made with **Phone > Export phone...**: **Open an exported phone...** (see [Move to another PC](move-to-another-pc.md#3-open-it-on-the-new-pc)). This is why the guide asks for an export first. |
+| You want everything gone | **Phone > Jailbreak > Remove...** deletes the jailbreak folder, every package in it and Irisin, in about 10 seconds, without a restart. |
+
+If none of this matches, ask on [Discord](https://discord.gg/eGzEaP6TzR) or open an
+[issue](https://github.com/atomsprout/vphone-windows/issues) with the ZIP from
+**Help > Save logs for a report...** and what Irisin or `ssh` said.
+
 ## What was checked, and what was not
 
 Checked on 2026-12-13 on the test PC:
