@@ -17,7 +17,7 @@
   <sub>上:iPhone 16;下:iPhone Duo,折叠和展开。<a href="https://atomsprout.com/vphone-windows/">网站上有更多截图</a>。</sub>
 </p>
 
-> **状态:0.5.41 (2026-12-15),早期可行性验证。** 目前只在一台机器上能启动、能用。模拟器有安装包,但手机镜像仍要自己做。速度不快,只测了几个小时。使用前请先看[能做什么](#能做什么)和[已知限制](#已知限制)。
+> **状态:0.5.42 (2026-12-15),早期可行性验证。** 目前只在一台机器上能启动、能用。模拟器有安装包,但手机镜像仍要自己做。速度不快,只测了几个小时。使用前请先看[能做什么](#能做什么)和[已知限制](#已知限制)。
 
 ## 这是什么
 
@@ -160,6 +160,7 @@ wsl --install --no-distribution
 | 提示 "VM folder ... has no Disk.img"(或 `nvram.bin`、`ecid`、`config.plist`) | 选错了目录,或者拷贝不完整。运行开始菜单里的 "Phones",点 "Add a phone folder...",选包含这些文件的那一层目录。 |
 | 提示 "Stopped in recovery mode: this phone cannot start iOS" | 手机磁盘里没有能启动的 iOS。勾选 **Install iOS again** 重新制作手机;见[恢复模式](docs/guide/troubleshooting.md#recovery-mode)(英文)。 |
 | 提示 "already running" | 上一台手机还在运行。用 Phone > Shut down,或 `vphone.cmd -Stop`。 |
+| 手机画面在,但没有窗口(没有边框、菜单和底栏) | 手机还在运行时窗口进程被关掉了。再启动一次 vphone-windows:从 0.5.42 起它会给运行中的手机打开一个新窗口。 |
 | 窗口黑屏超过几分钟 | 看手机目录里的 `qemu.err.log` 和 `serial.log`。最常见的原因是显卡或驱动不支持 `VK_EXT_external_memory_host`。 |
 | `setup.sh` 构建 `linux-apfs-rw` 失败，提示 "No targets specified and no makefile found" | 新版 WSL 可能把 `/lib/modules/<release>/build` 挂载为只有 `include/`、没有 Makefile 的目录。上游只检查目录是否存在；机器上没有丢失或删除文件。用[本项目里的 vphone-linux](https://github.com/atomsprout/vphone-windows/tree/main/vphone-linux)制作手机目录可避免此问题：没有该 Makefile 时，它会改用 Microsoft 的内核源码构建。 |
 | `create-vm.sh` 在 `prepare` 步骤因 GPU 驱动报错（"cannot be extracted with a temporary VM yet" 或 "is incomplete or invalid"） | vphone-linux 的检出太旧，或提取出的驱动文件夹缺文件。改用本项目里的 vphone-linux 并更新到最新，见[排错页](https://atomsprout.com/vphone-windows/docs/guide/troubleshooting)（英文）。 |
@@ -313,7 +314,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1
 - **0.5.39,已完成:** 删除越狱再重装后,**Open SSH** 又能用了(现在校验手机自己的主机密钥);`tools/phone-ssh.py --root` 可以以 `root` 登录。在 iPhone 16 和 iPhone Duo 上测过。Tweak 不能用:ElleKit 会让 iOS 杀掉设置和 shell,**Phone > Jailbreak > Remove...** 可以撤销。详见指南里的 Jailbreak 页面。
 - **0.5.40,已完成:** 用 **Phone > Jailbreak > Fix tweak signatures** 之后 tweak 可以加载:它给越狱目录里的库加上手机代码签名要求的 `CS_ADHOC` 标志(vphone-cli 2.20.0 在手机内部做同样的事)。在 iPhone 16 上用 ElleKit 和 Choicy 检查过;每次装 tweak 后都要再运行一次。上面 0.5.39 一条说的原因是错的。
 - **0.5.41,已完成:** Radeon RX 7700 XT 也有了和 RX 9000 同类的默认设置(卡主手动确认过这组设置;默认路径本身没有在 AMD 卡上跑过),`vphone.cmd -Stop` 能关掉暂停中的手机。两项都来自贡献者。
-- **接下来**(2026-12-13 定,详见路线图):0.5.42 修好测试机上能复现的两个游戏的 OpenGL ES 画面问题(ETPad 的黑墙、Phira 的文字);0.5.43 让新手机带上 vphone-cli 2.20.0 的组件,装 tweak 后不用再点菜单。之后是游戏表:每个游戏玩十到十五分钟,先要商定用哪些文件。
+- **0.5.42,已完成:** 窗口进程被关掉、iOS 还在运行时,再启动一次 vphone-windows 会给这台手机打开一个新窗口,不再只提示 "already running"。
+- **接下来**(2026-12-13 定,2026-12-15 调整顺序,详见路线图):0.5.43 让新手机带上 vphone-cli 2.20.0 的组件,装 tweak 后不用再点菜单。同时查测试机上能复现的两个游戏的 OpenGL ES 画面问题(ETPad 的黑墙、Phira 的文字),每个最多一天。之后是游戏表:每个游戏玩十到十五分钟,先要商定用哪些文件。
 
 不在计划内:登录 Apple ID、App Store、iMessage。虚拟手机过不了苹果的设备验证,目前没有可行的办法。
 

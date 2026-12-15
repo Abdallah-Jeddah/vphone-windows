@@ -18,7 +18,7 @@ rendered by the host GPU.
   <sub>iPhone 16 (top) and iPhone Duo, folded and unfolded (bottom). <a href="https://atomsprout.com/vphone-windows/">More on the site</a>.</sub>
 </p>
 
-> **Status: 0.5.41 (2026-12-15), early proof of feasibility.** It boots and is usable on one machine. There is
+> **Status: 0.5.42 (2026-12-15), early proof of feasibility.** It boots and is usable on one machine. There is
 > an installer for the emulator, but you still make the phone image yourself. It is not fast and
 > has had only a few hours of testing. See [What works](#what-works) and
 > [Known limits](#known-limits) before expecting anything.
@@ -245,6 +245,7 @@ dialog are still untested by hand.
 | "VM folder ... has no Disk.img" (or `nvram.bin`, `ecid`, `config.plist`) | The wrong folder was chosen, or the copy was incomplete. Run "Phones" from the Start menu, choose "Add a phone folder..." and pick the folder that contains those files. |
 | "Stopped in recovery mode: this phone cannot start iOS" | The phone's disk has no iOS that can start. Make the phone again with **Install iOS again** ticked; see [recovery mode](docs/guide/troubleshooting.md#recovery-mode). |
 | "already running" | An earlier phone is still running. Use Phone > Shut down, or `vphone.cmd -Stop`. |
+| The phone's picture shows without its window (no frame, menus or bar) | The window's process was closed while the phone kept running. Start vphone-windows again: since 0.5.42 it opens a new window around the running phone. |
 | The window stays black for more than a few minutes | Look at `qemu.err.log` and `serial.log` in the phone folder. A graphics card or driver without `VK_EXT_external_memory_host` is the usual cause. |
 | `setup.sh` fails building `linux-apfs-rw` with "No targets specified and no makefile found" | Newer WSL can mount `/lib/modules/<release>/build` with only `include/` and no Makefile. Upstream checked only whether the directory exists; nothing was missing or deleted on the machine. Make a phone folder with [this project's copy of vphone-linux](https://github.com/atomsprout/vphone-windows/tree/main/vphone-linux): it builds against Microsoft's kernel source when that Makefile is absent. |
 | `create-vm.sh` stops at `prepare` with a GPU driver error ("cannot be extracted with a temporary VM yet" or "is incomplete or invalid") | The vphone-linux checkout is too old, or the extracted driver folder is missing a file. Use this project's copy of vphone-linux and update it; see [Troubleshooting](https://atomsprout.com/vphone-windows/docs/guide/troubleshooting). |
@@ -487,10 +488,13 @@ The plan, with what is realistic and the open tasks for each version, is in
 - **0.5.41, done:** the Radeon RX 7700 XT starts with the same kind of default as the RX 9000
   cards (its owner confirmed the list by hand; the default itself is not run on an AMD card
   here), and `vphone.cmd -Stop` shuts down a paused phone. Both from contributors.
-- **Next** (planned 2026-12-13; details in the roadmap): 0.5.42 fixes OpenGL ES drawing in two games that fail on the
-  test PC (ETPad's black walls, Phira's letters); 0.5.43 gives new phones vphone-cli 2.20.0's
-  components, so tweaks load without a menu click. Then a table of games played for ten to
-  fifteen minutes each, once the files are agreed.
+- **0.5.42, done:** a phone whose window was lost (its process killed) while iOS kept running
+  gets a new window when vphone-windows is started again, instead of "already running".
+- **Next** (planned 2026-12-13, reordered 2026-12-15; details in the roadmap): 0.5.43 gives new
+  phones vphone-cli 2.20.0's components, so tweaks load without a menu click. Alongside, with at
+  most a day each: OpenGL ES drawing in two games that fail on the test PC (ETPad's black walls,
+  Phira's letters). Then a table of games played for ten to fifteen minutes each, once the files
+  are agreed.
 
 Not planned: Apple ID sign-in, the App Store and iMessage. A virtual phone does not pass
 Apple's device check and no workable route is known.

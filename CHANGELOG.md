@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.42 — 2026-12-15
+
+### Fixed
+
+- A phone whose window was lost while iOS kept running gets its window back. When the window's
+  process was killed (for example from Task Manager), the phone's picture stayed on the screen
+  without a frame, menus or taskbar button, and starting vphone-windows again only said
+  "already running". Now the launcher writes what the window needs to reach the phone to
+  `%APPDATA%\vphone-windows\running.json` when the phone starts, and a later start (Start menu,
+  shortcut or `vphone.cmd`) that finds that phone running without its window opens a new one
+  around the picture. The window comes back upright and asks iOS for that side, as at a start.
+  Checked on 2026-12-15 on the test PC with an iPhone 16 (iOS 27.0.1): the window process was
+  killed, a new start opened a window that took the picture in, and iOS kept answering.
+  A phone started by 0.5.41 or earlier has no such file and still gets "already running".
+
 ## 0.5.41 — 2026-12-15
 
 ### Fixed

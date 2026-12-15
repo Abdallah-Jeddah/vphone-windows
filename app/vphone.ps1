@@ -478,6 +478,30 @@ function Show-FirstStart {
 }
 trap { if ($Gui){ Show-Note "$_" 'Error' }; break }
 $ctl = Join-Path $PSScriptRoot 'vphone-ctl.ps1'
+# What the window needs to reach a running phone: written when the phone starts, read when its
+# window was lost (its process killed) while the phone kept running.
+$runningFile = Join-Path $env:APPDATA 'vphone-windows\running.json'
+function Start-PhoneWindow($s) {
+    Start-Process powershell -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass',
+        '-File', "`"$ctl`"", '-Attend', '-Control', $s.Control, '-Port', $s.Vsock, '-Qmp', $s.Qmp, '-QemuPid', $s.Pid,
+        '-VM', ('"' + $s.VM + '"'), '-DropFile', "`"$($s.DropFile)`"")
+}
+# A running phone whose window is gone gets a new window. True when that was done.
+function Resume-PhoneWindow {
+    if (-not (Test-Path -LiteralPath $runningFile)) { return $false }
+    try { $s = Get-Content -LiteralPath $runningFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch { return $false }
+    $q = Get-Process -Id ([int]$s.Pid) -ErrorAction SilentlyContinue
+    if (-not $q -or $q.ProcessName -ne 'qemu-system-aarch64') { return $false }
+    # The same process, not a later one that was given the same id.
+    if ($q.StartTime.ToUniversalTime().ToString('o') -ne [string]$s.Started) { return $false }
+    if (-not [int]$s.Vsock -or $s.NoBar) { return $false }
+    $mark = "-QemuPid $($s.Pid) "
+    $window = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -and $_.CommandLine.Contains('-Attend') -and $_.CommandLine.Contains($mark) }
+    if ($window) { return $false }
+    Start-PhoneWindow $s
+    return $true
+}
 if ($Stop) {
     $global:LASTEXITCODE = 0
     & $ctl -Port $Vsock -Qmp $Qmp -Stop
@@ -504,6 +528,7 @@ if (Test-Path -LiteralPath $packagedQemu -PathType Leaf) {
             if (-not $VM) { exit 1 }
         } elseif ($ChooseVM -or $usable.Count -gt 1) {
             if (-not $ChooseVM -and (Get-Process qemu-system-aarch64 -ErrorAction SilentlyContinue)) {
+                if (Resume-PhoneWindow) { exit 0 }
                 Show-Note 'vphone-windows is already running. Use Phone > Switch phone in its window to start another phone.' 'Warning'; exit 1
             }
             $VM = Show-Phones
@@ -524,6 +549,10 @@ if ($Export) {
     exit 1
 }
 if (Get-Process qemu-system-aarch64 -ErrorAction SilentlyContinue) {
+    if (Resume-PhoneWindow) {
+        if (-not $Gui) { 'vphone-windows is already running; its window was gone and has been opened again.' }
+        exit 0
+    }
     $msg = 'vphone-windows is already running. Stop it with the Shut down button, or: vphone.cmd -Stop'
     if ($Gui) { Show-Note $msg 'Warning' } else { $msg }
     exit 1
@@ -684,10 +713,15 @@ if ($perfMask) {
     # Optional optimization: a failure leaves affinity alone.
     try { $p.ProcessorAffinity = [IntPtr]$perfMask } catch { }
 }
+$running = [ordered]@{ Pid = $p.Id; Started = ''; Control = $controlPort; Vsock = $Vsock; Qmp = $Qmp; VM = $VM; DropFile = $dropFile; NoBar = [bool]$NoBar }
+try {
+    $running.Started = $p.StartTime.ToUniversalTime().ToString('o')
+    [void](New-Item -ItemType Directory -Force -Path (Split-Path $runningFile -Parent))
+    Set-Content -LiteralPath $runningFile -Value ($running | ConvertTo-Json -Compress) -Encoding UTF8
+} catch { }
 if ($Vsock -gt 0 -and -not $NoBar) {
     # Waits for iOS, sets its clock, unlocks it and shows the Home/Lock/Volume bar.
-    Start-Process powershell -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass',
-        '-File', "`"$ctl`"", '-Attend', '-Control', $controlPort, '-Port', $Vsock, '-Qmp', $Qmp, '-QemuPid', $p.Id, '-VM', ('"' + $VM + '"'), '-DropFile', "`"$dropFile`"")
+    Start-PhoneWindow $running
 }
 if (-not $Gui) {
     "vphone-windows started (pid $($p.Id)); the iPhone window appears in about a minute."
