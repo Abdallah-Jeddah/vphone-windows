@@ -30,16 +30,19 @@ here on their own: they are no longer merged with upstream, and a fix from upstr
 hand where it applies. The QEMU fork's upstreams have nothing newer than our pin. Checked on
 2026-12-12.
 
+For 0.5.41 (2026-12-15), metal2vulkan is pinned at `f00c461`, "Radeon RX 7700 XT: also
+without maximal reconvergence and quad control", from
+[atomsprout/metal2vulkan#5](https://github.com/atomsprout/metal2vulkan/pull/5) (its merge commit
+`ad8dfcf` has the same tree): that card gets the reconvergence and quad-control list its report
+used. The contributor's test passes; no AMD card was run here. A build with it booted an iPhone 16
+on the NVIDIA test machine, where the change does not apply.
+
 For 0.5.35, metal2vulkan is pinned at `dad1d41`, which merges
 [atomsprout/metal2vulkan#4](https://github.com/atomsprout/metal2vulkan/pull/4) on top of `085b061`:
 on AMD's proprietary Windows driver, fragment colour outputs are declared with 32-bit lanes and
 `half` values are rounded in the other form. Its 32 profile tests pass in WSL. A build with it
 booted an iPhone 16 with iOS 27.0.1 to the Home Screen on an NVIDIA RTX 4080 SUPER, where the change
 does not apply, with no crash and no refused pipeline; no AMD card was run here.
-
-For 0.5.41 (2026-12-14, unreleased), metal2vulkan is pinned at `f00c461`, "Radeon RX 7700 XT: also
-without maximal reconvergence and quad control": that card gets the reconvergence and quad-control
-list its report used. The test passes on Linux; no AMD card was run here.
 
 For 0.5.34 (2026-12-12), metal2vulkan is pinned at `085b061`, "Radeon RX 9000: also without
 maximal reconvergence and quad control": those cards are made without

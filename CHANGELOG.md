@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.41 (unreleased)
+## 0.5.41 — 2026-12-15
 
 ### Fixed
 
@@ -9,6 +9,13 @@
   9000 cards also withhold `DynamicRenderingLocalRead`). The driver's shader compiler crashed in
   `amdvlk64.dll` while making a compute pipeline on that card (issue 49); the reporter confirmed
   the same list by hand reaches the Home Screen. The default path is not run on an AMD card here.
+  From a contributor's pull request (#51, with atomsprout/metal2vulkan#5).
+- `vphone.cmd -Stop` on a paused phone (**Phone > Pause**, Ctrl+P): it now resumes the phone over
+  QEMU's control port before asking iOS to shut down, and pauses it again if that fails. Before,
+  it waited 40 seconds for an answer that could not come and stopped nothing. It also returns
+  exit code 0 on success. From a contributor's pull request (#50). Checked on 2026-12-15 on the
+  test PC with an iPhone 16 (iOS 27.0.1): paused over QMP, `-Stop` shut it down in 10 s with exit
+  code 0.
 
 ## 0.5.40 — 2026-12-13
 

@@ -16,7 +16,7 @@ so stability and speed in use come first; making a phone gets fixes when reports
 Each milestone below is a version with a goal, a way to tell it is done, and a list of open
 tasks. Dates are not promised. Tick marks show what is done.
 
-## Where it stands (0.5.40, 2026-12-13)
+## Where it stands (0.5.41, 2026-12-15)
 
 What there is now, beside the numbers below (which are from 0.5.10 and were not measured again):
 
@@ -62,7 +62,7 @@ have, when a reporter has tried it. 0.5.x only: 0.6.0 waits for the owner's word
 
 | Version | Theme | Done when |
 |---|---|---|
-| 0.5.41 | AMD reports, read and answered | Issue 49's log (RX 7700 XT, an RDNA 3 card that 0.5.34's defaults do not cover) and issue 46's (RX 9060 XT) are read; if they show the same driver fault as the RX 9000 reports, the safe set becomes the default for those cards too. Issues 12, 38 and 39 are closed with their reporters' confirmations. No release if nothing in the app changes |
+| 0.5.41 | AMD reports, read and answered (released 2026-12-15) | Issue 49's log showed the RX 9000 fault on an RX 7700 XT; a contributor matched it, its owner confirmed the list by hand, and 0.5.41 makes it that card's default. Issue 46's RX 9060 XT is already covered by 0.5.34's default; asked to retry. Issues 12, 38 and 39 closed. Also `-Stop` on a paused phone |
 | 0.5.42 | OpenGL ES in two games | ETPad's light-mapped walls and ground draw instead of flat black, and Phira's letters are whole. Both reproduce on the test PC. Checked with `tools/try-app.py` and pictures on an iPhone 16 |
 | 0.5.43 | Tweaks without a menu click | New phones get vphone-cli 2.20.0's components, which set `CS_ADHOC` themselves when a tweak loads, so **Fix tweak signatures** is needed only for older phones. Needs vphone-cli 2.20.0's guest files downloaded into the maker (asked first). Also: a tweak installed through Irisin's queue, the iPhone Duo, and why Choicy's page does not show in Settings |
 | Then | A games table | Fifteen to twenty unencrypted game `.ipa` files played ten to fifteen minutes each. Blocked until the files and their source are agreed |
@@ -169,6 +169,7 @@ speed and games.
 | 0.5.37 | A safe mode and a smoke test (released) | `-Safe` and a Start menu shortcut leave out every graphics feature a driver has mishandled, turn the pixel interlock off and use memory copies; a start after a crash offers it. `tools/smoke.py` starts a phone, opens apps, records frame rates and the log, and shuts it down; 0.5.36 and 0.5.37 were checked with it. Safe mode is checked on the NVIDIA test machine only |
 | 0.5.38 | SSH into a jailbroken phone (released) | **Phone > Jailbreak > Open SSH** forwards a port on 127.0.0.1 to the phone's port 22 and installs a key for `mobile`, then opens `ssh`; package installs in Irisin (the OwnGoal base system, 90 packages) and SSH were checked on an iPhone 16. Root over SSH and tweaks are not checked |
 | 0.5.39 | Open SSH after a reinstall; root; a Jailbreak page (released) | Open SSH writes the phone's host key, read through vphoned, to its own known_hosts, so a new install of the base system no longer breaks it; `tools/phone-ssh.py --root`. Checked on an iPhone 16 and an iPhone Duo, with root and `apt` on the iPhone 16. Tweaks do not work: ElleKit's injection is killed by code signing |
+| 0.5.41 | RX 7700 XT default; `-Stop` on a paused phone (released) | metal2vulkan gives the RX 7700 XT (0x747e) the reconvergence and quad-control list its owner confirmed by hand; not run on an AMD card here. `vphone.cmd -Stop` resumes a paused phone before the shutdown. Both from contributors' pull requests |
 | 0.5.40 | Tweaks load (released) | **Phone > Jailbreak > Fix tweak signatures** sets `CS_ADHOC` on the jailbreak's `ldid`-signed libraries, which the phone's code signing refused (the 0.5.39 line gives the wrong cause), and restarts SpringBoard. Checked on an iPhone 16 with ElleKit and Choicy; tweaks installed through Irisin's queue and other tweaks are not checked |
 | Next | See [Next versions](#next-versions-planned-2026-12-13) | AMD reports, OpenGL ES in two games, tweaks without a menu click, a games table |
 | Later | Apple TV | Experiments first; see below |

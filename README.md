@@ -18,7 +18,7 @@ rendered by the host GPU.
   <sub>iPhone 16 (top) and iPhone Duo, folded and unfolded (bottom). <a href="https://atomsprout.com/vphone-windows/">More on the site</a>.</sub>
 </p>
 
-> **Status: 0.5.40 (2026-12-13), early proof of feasibility.** It boots and is usable on one machine. There is
+> **Status: 0.5.41 (2026-12-15), early proof of feasibility.** It boots and is usable on one machine. There is
 > an installer for the emulator, but you still make the phone image yourself. It is not fast and
 > has had only a few hours of testing. See [What works](#what-works) and
 > [Known limits](#known-limits) before expecting anything.
@@ -484,8 +484,10 @@ The plan, with what is realistic and the open tasks for each version, is in
   the jailbreak's libraries the `CS_ADHOC` flag that the phone's code signing asks for (as
   vphone-cli 2.20.0 does inside the phone). Checked on an iPhone 16 with ElleKit and Choicy; it
   has to be run after each tweak install. The 0.5.39 line above had the cause wrong.
-- **Next** (planned 2026-12-13; details in the roadmap): 0.5.41 reads and answers the new AMD
-  reports (RX 7700 XT, RX 9060 XT); 0.5.42 fixes OpenGL ES drawing in two games that fail on the
+- **0.5.41, done:** the Radeon RX 7700 XT starts with the same kind of default as the RX 9000
+  cards (its owner confirmed the list by hand; the default itself is not run on an AMD card
+  here), and `vphone.cmd -Stop` shuts down a paused phone. Both from contributors.
+- **Next** (planned 2026-12-13; details in the roadmap): 0.5.42 fixes OpenGL ES drawing in two games that fail on the
   test PC (ETPad's black walls, Phira's letters); 0.5.43 gives new phones vphone-cli 2.20.0's
   components, so tweaks load without a menu click. Then a table of games played for ten to
   fifteen minutes each, once the files are agreed.

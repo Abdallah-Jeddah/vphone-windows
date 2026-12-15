@@ -17,7 +17,7 @@
   <sub>上:iPhone 16;下:iPhone Duo,折叠和展开。<a href="https://atomsprout.com/vphone-windows/">网站上有更多截图</a>。</sub>
 </p>
 
-> **状态:0.5.40 (2026-12-13),早期可行性验证。** 目前只在一台机器上能启动、能用。模拟器有安装包,但手机镜像仍要自己做。速度不快,只测了几个小时。使用前请先看[能做什么](#能做什么)和[已知限制](#已知限制)。
+> **状态:0.5.41 (2026-12-15),早期可行性验证。** 目前只在一台机器上能启动、能用。模拟器有安装包,但手机镜像仍要自己做。速度不快,只测了几个小时。使用前请先看[能做什么](#能做什么)和[已知限制](#已知限制)。
 
 ## 这是什么
 
@@ -312,7 +312,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build.ps1
 - **0.5.38,已完成:** **Phone > Jailbreak > Open SSH** 打开一个已登录越狱手机的 `ssh` 窗口(它在 127.0.0.1 上转发一个端口,并为 `mobile` 装好密钥)。在 iPhone 16 上检查了 Irisin 装包和 SSH;所需的基础包见 Daily use。
 - **0.5.39,已完成:** 删除越狱再重装后,**Open SSH** 又能用了(现在校验手机自己的主机密钥);`tools/phone-ssh.py --root` 可以以 `root` 登录。在 iPhone 16 和 iPhone Duo 上测过。Tweak 不能用:ElleKit 会让 iOS 杀掉设置和 shell,**Phone > Jailbreak > Remove...** 可以撤销。详见指南里的 Jailbreak 页面。
 - **0.5.40,已完成:** 用 **Phone > Jailbreak > Fix tweak signatures** 之后 tweak 可以加载:它给越狱目录里的库加上手机代码签名要求的 `CS_ADHOC` 标志(vphone-cli 2.20.0 在手机内部做同样的事)。在 iPhone 16 上用 ElleKit 和 Choicy 检查过;每次装 tweak 后都要再运行一次。上面 0.5.39 一条说的原因是错的。
-- **接下来**(2026-12-13 定,详见路线图):0.5.41 阅读并回复新的 AMD 报告(RX 7700 XT、RX 9060 XT);0.5.42 修好测试机上能复现的两个游戏的 OpenGL ES 画面问题(ETPad 的黑墙、Phira 的文字);0.5.43 让新手机带上 vphone-cli 2.20.0 的组件,装 tweak 后不用再点菜单。之后是游戏表:每个游戏玩十到十五分钟,先要商定用哪些文件。
+- **0.5.41,已完成:** Radeon RX 7700 XT 也有了和 RX 9000 同类的默认设置(卡主手动确认过这组设置;默认路径本身没有在 AMD 卡上跑过),`vphone.cmd -Stop` 能关掉暂停中的手机。两项都来自贡献者。
+- **接下来**(2026-12-13 定,详见路线图):0.5.42 修好测试机上能复现的两个游戏的 OpenGL ES 画面问题(ETPad 的黑墙、Phira 的文字);0.5.43 让新手机带上 vphone-cli 2.20.0 的组件,装 tweak 后不用再点菜单。之后是游戏表:每个游戏玩十到十五分钟,先要商定用哪些文件。
 
 不在计划内:登录 Apple ID、App Store、iMessage。虚拟手机过不了苹果的设备验证,目前没有可行的办法。
 
