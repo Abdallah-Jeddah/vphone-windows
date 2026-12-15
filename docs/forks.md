@@ -37,6 +37,10 @@ on AMD's proprietary Windows driver, fragment colour outputs are declared with 3
 booted an iPhone 16 with iOS 27.0.1 to the Home Screen on an NVIDIA RTX 4080 SUPER, where the change
 does not apply, with no crash and no refused pipeline; no AMD card was run here.
 
+For 0.5.41 (2026-12-14, unreleased), metal2vulkan is pinned at `f00c461`, "Radeon RX 7700 XT: also
+without maximal reconvergence and quad control": that card gets the reconvergence and quad-control
+list its report used. The test passes on Linux; no AMD card was run here.
+
 For 0.5.34 (2026-12-12), metal2vulkan is pinned at `085b061`, "Radeon RX 9000: also without
 maximal reconvergence and quad control": those cards are made without
 `ShaderMaximalReconvergence` and `ShaderQuadControl` as well, where the variable says nothing. Its
