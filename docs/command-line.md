@@ -231,7 +231,8 @@ $env:VPHONE_VK_WITHHOLD = 'DynamicRenderingLocalRead,AttachmentFeedbackLoopLayou
 
 From 0.5.17, AMD's Radeon RX 9000 cards have a list of their own when the variable
 is not set, and the log says so
-(`the default for an AMD Radeon RX 9000 card`).
+(`the default for an AMD Radeon RX 9000 or RX 7700 XT card`). From 0.5.41 the Radeon RX 7700 XT
+has a shorter list: the reconvergence and quad-control names, without `DynamicRenderingLocalRead`.
 
 The list holds `DynamicRenderingLocalRead` since 0.5.17. Reports with AMD's driver 26.11.2 (issue
 12, 2026-12-11): an RX 9060 XT and an RX 9070 reached the Home Screen and crashed soon after with

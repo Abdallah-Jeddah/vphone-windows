@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.41 (unreleased)
+
+### Fixed
+
+- AMD Radeon RX 7700 XT (device 0x747e) is now made without `ShaderMaximalReconvergence`,
+  `ShaderQuadControl` and the two extensions that carry them, the list its report used (the RX
+  9000 cards also withhold `DynamicRenderingLocalRead`). The driver's shader compiler crashed in
+  `amdvlk64.dll` while making a compute pipeline on that card (issue 49); the reporter confirmed
+  the same list by hand reaches the Home Screen. The default path is not run on an AMD card here.
+
 ## 0.5.40 — 2026-12-13
 
 ### Added
