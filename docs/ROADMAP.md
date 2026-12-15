@@ -55,7 +55,7 @@ What there is now, beside the numbers below (which are from 0.5.10 and were not 
   with something to do: 49 (RX 7700 XT, not read yet), 46 (RX 9060 XT), 42, 40 (Arc A770).
   Waiting for reporters: 5 and 13. 43 is a feature request.
 
-## Next versions (planned 2026-12-13)
+## Next versions (planned 2026-12-13, reordered 2026-12-15)
 
 In this order. Each ships when its "done when" holds on the test PC, or, for hardware we do not
 have, when a reporter has tried it. 0.5.x only: 0.6.0 waits for the owner's word.
@@ -63,10 +63,17 @@ have, when a reporter has tried it. 0.5.x only: 0.6.0 waits for the owner's word
 | Version | Theme | Done when |
 |---|---|---|
 | 0.5.41 | AMD reports, read and answered (released 2026-12-15) | Issue 49's log showed the RX 9000 fault on an RX 7700 XT; a contributor matched it, its owner confirmed the list by hand, and 0.5.41 makes it that card's default. Issue 46's RX 9060 XT is already covered by 0.5.34's default; asked to retry. Issues 12, 38 and 39 closed. Also `-Stop` on a paused phone |
-| 0.5.42 | OpenGL ES in two games | ETPad's light-mapped walls and ground draw instead of flat black, and Phira's letters are whole. Both reproduce on the test PC. Checked with `tools/try-app.py` and pictures on an iPhone 16 |
+| 0.5.42 | The window finds a running phone | After the window's helper process is killed while iOS keeps running, opening the phone again attaches to the running phone and shows its picture, without a restart |
 | 0.5.43 | Tweaks without a menu click | New phones get vphone-cli 2.20.0's components, which set `CS_ADHOC` themselves when a tweak loads, so **Fix tweak signatures** is needed only for older phones. Needs vphone-cli 2.20.0's guest files downloaded into the maker (asked first). Also: a tweak installed through Irisin's queue, the iPhone Duo, and why Choicy's page does not show in Settings |
+| Alongside, time-boxed | OpenGL ES in two games | ETPad's light-mapped walls and ground draw instead of flat black, and Phira's letters are whole. First a debug tool that reads a texture back at draw time; then at most one day each. If a fault is not fixed in that time, what was found goes into [compatibility.md](compatibility.md) and the work stops there. Ships in whichever version is next when it is done |
 | Then | A games table | Fifteen to twenty unencrypted game `.ipa` files played ten to fifteen minutes each. Blocked until the files and their source are agreed |
-| Then | Smaller things | The window finds and re-attaches to a running phone after its helper was killed; a game controller tried with real hardware; one of the three games closest to playable profiled |
+| Then | Smaller things | A game controller tried with real hardware; one of the three games closest to playable profiled |
+
+What is known about the two games (2026-12-15, 0.5.41 on the test PC): ETPad draws through
+gl4es on ANGLE's Metal backend, not Apple's OpenGL ES; its light-mapped surfaces multiply the
+surface texture by the vertex colour and a second texture, and come out a uniform black. Phira's
+missing letters change from run to run on the same screen, and are not changed by turning off
+dirty-page tracking or by the exact paths. Phira did not crash on 0.5.41 in three runs.
 
 Kept aside: the start from a saved state (set aside 2026-12-12), Apple Watch (2026-12-10), and a
 faster memory path in the translator (months of work for an unmeasured gain). Details of each
