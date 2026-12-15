@@ -584,3 +584,27 @@ each on the settled phone:
 The app does not appear sooner; the screen comes to rest 0.17 s sooner and a round costs
 about 15% less CPU time. Whether SpringBoard had taken up the setting was not checked by
 eye, only through these numbers.
+
+## The screen texture in place on Windows (test build, not merged)
+
+[atomsprout/metal2vulkan#3](https://github.com/atomsprout/metal2vulkan/pull/3) lets Windows run
+the in-place check for textures over host pages imported by their pointer, which only Linux ran
+before. Measured on 2026-12-15 on the test PC (i9-14900F, RTX 4080 SUPER, Windows 11), iPhone 16
+with iOS 27.0.1, 8 guest CPUs: the 0.5.41 emulator against the same build with the pull request
+merged, four starts alternating between them, each with `tools/bench.py --settle 180 --runs 3`,
+default services, Auto-Lock off, frame statistics on.
+
+NVIDIA's driver passed the check, so the 860x1864 RGBA16Float texture over the phone's screen
+pages was used in place. In 0.5.41 it is shadowed: copied into an image before each use and back
+after each write.
+
+| | 0.5.41 | with the pull request |
+|---|---|---|
+| Scrolling Settings, frames/s (mean of 3 runs, per start) | 76.6, 77.9 | 48.2, 48.8 |
+| App launches, settled (Settings, Safari, Notes, Calendar, Maps) | 3.2 to 4.4 s | the same, within noise |
+| Idle on the Home Screen, host cores | 0.76, 0.89 | 0.50, 0.78 |
+| QEMU's dedicated GPU memory | 1.60, 1.66 GB | 1.29, 1.28 GB |
+
+Rendering into a linear image over host memory cost more on this card than the two copies the
+shadow makes, so the pull request was not merged. Not measured: AMD and Intel cards, and
+textures that are only sampled.
