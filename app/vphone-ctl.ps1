@@ -278,7 +278,7 @@ function Enable-VphoneGLES {
     } finally { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
-# Stop or continue the whole virtual phone through QEMU's own control port ('stop' or 'cont').
+# Query, stop or continue the virtual phone through QEMU's own control port.
 function Invoke-Qmp([string]$Command) {
     $c = New-Object Net.Sockets.TcpClient
     try {
@@ -286,6 +286,7 @@ function Invoke-Qmp([string]$Command) {
         $s = $c.GetStream(); $s.ReadTimeout = 5000
         $in = New-Object IO.StreamReader($s); $out = New-Object IO.StreamWriter($s); $out.AutoFlush = $true
         [void]$in.ReadLine()
+        $reply = $null
         foreach ($x in 'qmp_capabilities', $Command) {
             $out.WriteLine('{"execute":"' + $x + '"}')
             do {
@@ -294,7 +295,9 @@ function Invoke-Qmp([string]$Command) {
                 $r = $line | ConvertFrom-Json
             } until ($r.PSObject.Properties['return'] -or $r.PSObject.Properties['error'])
             if ($r.PSObject.Properties['error']) { throw $r.error.desc }
+            $reply = $r.return
         }
+        return $reply
     } finally { $c.Close() }
 }
 
@@ -1728,9 +1731,33 @@ elseif ($Rpc) {
 elseif ($Stop) {
     $q = Get-Process qemu-system-aarch64 -ErrorAction SilentlyContinue
     if (-not $q) { 'vphone is not running.'; exit 0 }
+    $resumed = $false
+    if ($Qmp -gt 0) {
+        try {
+            $status = Invoke-Qmp 'query-status'
+            if ($status -and $status.status -eq 'paused') {
+                [void](Invoke-Qmp 'cont')
+                $resumed = $true
+            }
+        } catch {}
+    }
     try { [void](Invoke-Vphoned 'system.shutdown' @{ force = $true }) }
-    catch { "Could not reach iOS ($($_.Exception.Message)); it may still be booting. Nothing was stopped."; exit 1 }
+    catch {
+        $err = $_.Exception.Message
+        if ($resumed) {
+            $repaused = $false
+            try { [void](Invoke-Qmp 'stop'); $repaused = $true } catch {}
+            if ($repaused) {
+                "Could not reach iOS ($err); it may still be booting. The phone was paused again and nothing was stopped."
+            } else {
+                "Could not reach iOS ($err); it may still be booting. The phone was resumed to try shutting down and is still running."
+            }
+        } else {
+            "Could not reach iOS ($err); it may still be booting. Nothing was stopped."
+        }
+        exit 1
+    }
     'iOS is shutting down...'
-    if ($q.WaitForExit(90000)) { 'vphone stopped.' } else { 'Still running after 90 s; close it with: taskkill /IM qemu-system-aarch64.exe /F'; exit 1 }
+    if ($q.WaitForExit(90000)) { 'vphone stopped.'; exit 0 } else { 'Still running after 90 s; close it with: taskkill /IM qemu-system-aarch64.exe /F'; exit 1 }
 }
 else { Get-Content $PSCommandPath -TotalCount 12 | ForEach-Object { $_ -replace '^# ?', '' } }
