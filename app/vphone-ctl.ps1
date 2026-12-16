@@ -400,8 +400,8 @@ function Enable-VphoneSsh([string]$Alias) {
 # blob and without the CS_ADHOC flag. With the phone's TXM patch, iOS kills an app, SpringBoard or
 # a shell that loads such a library ("CODESIGNING", "Invalid Page"), so ElleKit and every tweak
 # end the processes they go into. vphone-cli 2.20.0 sets CS_ADHOC on them inside the phone
-# (VPhoneGuestComponents/Shared/RootHideDylibSignature.c); phones made with 2.17.1's components do
-# not, so this does the same from here. Every library and bundle (MH_DYLIB, MH_BUNDLE) of the
+# (VPhoneGuestComponents/Shared/RootHideDylibSignature.c), and phones made from 0.5.43 on have its
+# parts; phones made before have 2.17.1's, which do not, so this does the same from here. Every library and bundle (MH_DYLIB, MH_BUNDLE) of the
 # jailbreak, outside its apps, whose CodeDirectories lack CS_ADHOC and that has no CMS signature
 # gets the flag. Only that word changes. The new file takes the old one's name under a new inode,
 # as upstream does, and the base system's own libraries, which have the flag, are left alone.

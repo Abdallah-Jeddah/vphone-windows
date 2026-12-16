@@ -34,6 +34,12 @@ The archive contains no Apple software. It is made by
 [`setup/prebuilt.sh`](https://github.com/atomsprout/vphone-windows/blob/main/vphone-linux/setup/prebuilt.sh)
 in that folder. Firmware is downloaded and processed on your machine.
 
+Since 0.5.43 the maker also downloads vphone-cli 2.20.0's release package (47 MB) once from
+upstream's GitHub release page, checks its SHA-256, and uses the parts of it that go inside the
+phone (vphoned, the launchd hook, SystemHook and the libraries beside them). With them, tweaks
+load without **Phone > Jailbreak > Fix tweak signatures**. The boot ROMs stay vphone-cli
+2.17.1's. The manual route below, run without the window, still uses 2.17.1's parts.
+
 Allow 150 GiB free on one drive while making the phone: 80 GiB for the new WSL
 environment and 70 GiB for the Windows destination. `-WslFolder` can put the
 environment on another drive; each drive then needs its own allowance.

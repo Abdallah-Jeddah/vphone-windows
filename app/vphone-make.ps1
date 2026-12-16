@@ -403,12 +403,51 @@ else
 fi
 '@)
     }
+    # The parts vphone-cli puts inside the phone (vphoned, the launchd hook, SystemHook and the
+    # libraries beside them) come from vphone-cli 2.20.0's release package; the boot ROMs stay
+    # 2.17.1's, which the tools archive and the emulator were checked with. 2.20.0's hooks give
+    # tweak libraries signed with ldid the CS_ADHOC flag themselves, so a phone made with them needs
+    # no Phone > Jailbreak > Fix tweak signatures. The package is downloaded once and its hash is
+    # checked; the 2.17.1 parts are kept beside the new ones.
+    $guestParts = @'
+want=2.20.0
+want_sha=ba906cc7c3cc2aa1527a3102e06ea8a9f5251b356f64230cba15dd33c8f7419f
+rel="$HOME/vphone-setup-work/vphone-release"
+res="$rel/app/VPhone.bundle/Contents/Resources"
+[ -d "$res/guest-resources" ] || { echo "No vphone-cli release package under $rel; run this again."; exit 1; }
+if [ -f "$res/guest-resources/.vphone-cli-$want" ]; then
+    echo "PROGRESS The phone's vphone-cli parts are $want's."
+else
+    zip="$rel/VPhone-$want.zip"
+    if [ ! -f "$zip" ] || [ "$(sha256sum "$zip" | cut -d' ' -f1)" != "$want_sha" ]; then
+        echo "PROGRESS Downloading vphone-cli $want's release package (47 MB) for the parts inside the phone."
+        rm -f "$zip.part"
+        curl -fL --connect-timeout 20 --retry 8 --retry-all-errors -o "$zip.part" \
+            "https://github.com/Lakr233/vphone-cli/releases/download/$want/VPhone-$want.zip" || { echo "Could not download vphone-cli $want's release package."; exit 1; }
+        [ "$(sha256sum "$zip.part" | cut -d' ' -f1)" = "$want_sha" ] || { rm -f "$zip.part"; echo "vphone-cli $want's release package does not have the expected SHA-256; it was deleted."; exit 1; }
+        mv "$zip.part" "$zip"
+    fi
+    stage=$(mktemp -d "$rel/.guest-$want.XXXXXXXX")
+    unzip -q "$zip" 'VPhone.bundle/Contents/Resources/guest-resources/*' -d "$stage" || { rm -rf "$stage"; echo "Could not unpack $zip."; exit 1; }
+    new="$stage/VPhone.bundle/Contents/Resources/guest-resources"
+    for f in vphoned vphoned.plist launchdhook-vphone.dylib SystemHook-vphone.dylib; do
+        [ -s "$new/$f" ] || { rm -rf "$stage"; echo "vphone-cli $want's package has no $f."; exit 1; }
+    done
+    touch "$new/.vphone-cli-$want"
+    old="$res/guest-resources.before-$want"
+    rm -rf "$old"
+    mv "$res/guest-resources" "$old"
+    mv "$new" "$res/guest-resources"
+    rm -rf "$stage"
+    echo "PROGRESS The phone's vphone-cli parts are now $want's (the earlier ones are in $old)."
+fi
+'@
     Invoke-MakeStep 4 'Install packages and prepare tools' ($prefix + @'
 
 cd "$VPL"
 if [ -f .windows-setup-done ] && [ "$(cat .windows-setup-done)" = "$(uname -r)" ]; then echo 'PROGRESS Tools already prepared for this kernel; skipping setup.'
 else ./setup/setup.sh -y && uname -r > .windows-setup-done; fi
-'@)
+'@ + "`n" + $guestParts)
     try { Stop-UsbHelpers } catch {}
     # More guest CPUs than performance cores make iOS wait on locks whose holders are not running: a
     # start took over 15 minutes instead of 73 s (see vphone.ps1), and issue 28 is a creation that

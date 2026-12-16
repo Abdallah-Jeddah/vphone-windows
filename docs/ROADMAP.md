@@ -16,7 +16,7 @@ so stability and speed in use come first; making a phone gets fixes when reports
 Each milestone below is a version with a goal, a way to tell it is done, and a list of open
 tasks. Dates are not promised. Tick marks show what is done.
 
-## Where it stands (0.5.42, 2026-12-15)
+## Where it stands (0.5.43, 2026-12-15)
 
 What there is now, beside the numbers below (which are from 0.5.10 and were not measured again):
 
@@ -64,7 +64,7 @@ have, when a reporter has tried it. 0.5.x only: 0.6.0 waits for the owner's word
 |---|---|---|
 | 0.5.41 | AMD reports, read and answered (released 2026-12-15) | Issue 49's log showed the RX 9000 fault on an RX 7700 XT; a contributor matched it, its owner confirmed the list by hand, and 0.5.41 makes it that card's default. Issue 46's RX 9060 XT is already covered by 0.5.34's default; asked to retry. Issues 12, 38 and 39 closed. Also `-Stop` on a paused phone |
 | 0.5.42 | The window finds a running phone (released 2026-12-15) | After the window's helper process is killed while iOS keeps running, opening the phone again attaches to the running phone and shows its picture, without a restart |
-| 0.5.43 | Tweaks without a menu click | New phones get vphone-cli 2.20.0's components, which set `CS_ADHOC` themselves when a tweak loads, so **Fix tweak signatures** is needed only for older phones. Needs vphone-cli 2.20.0's guest files downloaded into the maker (asked first). Also: a tweak installed through Irisin's queue, the iPhone Duo, and why Choicy's page does not show in Settings |
+| 0.5.43 | Tweaks without a menu click (released 2026-12-15) | New phones get vphone-cli 2.20.0's components, which set `CS_ADHOC` themselves when a tweak loads, so **Fix tweak signatures** is needed only for older phones. Needs vphone-cli 2.20.0's guest files downloaded into the maker (asked first). Also: a tweak installed through Irisin's queue, the iPhone Duo, and why Choicy's page does not show in Settings |
 | Alongside, time-boxed | OpenGL ES in two games | ETPad's light-mapped walls and ground draw instead of flat black, and Phira's letters are whole. First a debug tool that reads a texture back at draw time; then at most one day each. If a fault is not fixed in that time, what was found goes into [compatibility.md](compatibility.md) and the work stops there. Ships in whichever version is next when it is done |
 | Then | A games table | Fifteen to twenty unencrypted game `.ipa` files played ten to fifteen minutes each. Blocked until the files and their source are agreed |
 | Then | Smaller things | A game controller tried with real hardware; one of the three games closest to playable profiled |
@@ -179,7 +179,8 @@ speed and games.
 | 0.5.41 | RX 7700 XT default; `-Stop` on a paused phone (released) | metal2vulkan gives the RX 7700 XT (0x747e) the reconvergence and quad-control list its owner confirmed by hand; not run on an AMD card here. `vphone.cmd -Stop` resumes a paused phone before the shutdown. Both from contributors' pull requests |
 | 0.5.40 | Tweaks load (released) | **Phone > Jailbreak > Fix tweak signatures** sets `CS_ADHOC` on the jailbreak's `ldid`-signed libraries, which the phone's code signing refused (the 0.5.39 line gives the wrong cause), and restarts SpringBoard. Checked on an iPhone 16 with ElleKit and Choicy; tweaks installed through Irisin's queue and other tweaks are not checked |
 | 0.5.42 | The window finds a running phone (released) | A new start finds a phone that runs without its window (its process killed) and opens a window around its picture, from `running.json` written at the phone's start. Checked on an iPhone 16 by killing the window's process |
-| Next | See [Next versions](#next-versions-planned-2026-12-13) | Tweaks without a menu click, OpenGL ES in two games (time-boxed), a games table |
+| 0.5.43 | Tweaks without a menu click (released) | New phones get vphone-cli 2.20.0's in-phone parts (the boot ROMs stay 2.17.1's); ElleKit and Choicy loaded on a new iPhone 16 without Fix tweak signatures. Irisin's queue, the iPhone Duo and Choicy's Settings page were not checked |
+| Next | See [Next versions](#next-versions-planned-2026-12-13) | OpenGL ES in two games (time-boxed), a games table |
 | Later | Apple TV | Experiments first; see below |
 
 On 2026-12-08, 0.5.7 was put before faster creation: most recent reports are about phones that

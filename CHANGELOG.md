@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.43 — 2026-12-15
+
+### Changed
+
+- A new phone gets the parts vphone-cli 2.20.0 puts inside the phone: vphoned, the launchd hook,
+  SystemHook and the libraries beside them. Their hooks give tweak libraries signed with `ldid`
+  the `CS_ADHOC` flag inside the phone, so tweaks load without **Phone > Jailbreak > Fix tweak
+  signatures**. The maker downloads vphone-cli 2.20.0's release package (47 MB, from upstream's
+  GitHub release page, checked against its SHA-256) once, and keeps the 2.17.1 parts beside the
+  new ones in WSL. The boot ROMs stay 2.17.1's; the tools archive is unchanged. Phones made
+  before keep their parts and still need **Fix tweak signatures**.
+  Checked on 2026-12-15 on the test PC with a new iPhone 16 (iOS 27.0.1), made in 54 minutes:
+  Irisin installed, the base system through vphoned's new `bootstrap.packages` (4 min 39 s),
+  then ElleKit 1.2-3, PreferenceLoader 2.2.8, AltList 1.0.11 and Choicy 1.5.4 with `dpkg` as
+  root. Their package scripts ran, the phone itself set `CS_ADHOC` on `libellekit.dylib`
+  (CodeDirectory flags 0x0 in the package, 0x2 in the phone), Settings opened, the shell
+  worked, no crash report was written, and Choicy's **Launch Without Tweaks** showed on a Home
+  Screen icon after SpringBoard restarted. **Remove...** took 8 s and did not restart the phone.
+  `tools/smoke.py` passed on the new phone.
+
 ## 0.5.42 — 2026-12-15
 
 ### Fixed

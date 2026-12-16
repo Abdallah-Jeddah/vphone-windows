@@ -33,7 +33,8 @@ runs inside iOS as root:
 - **Phone > Jailbreak > Open SSH** (from 0.5.38) opens a window with `ssh` logged in to the
   phone. See [SSH](#ssh) below.
 - **Phone > Jailbreak > Fix tweak signatures** (from 0.5.40) marks the jailbreak's
-  libraries so that iOS lets tweaks load. See [Tweaks](#tweaks-do-not-work) below.
+  libraries so that iOS lets tweaks load. A phone made with 0.5.43 or later does this itself and
+  does not need it. See [Tweaks](#tweaks-do-not-work) below.
 
 Nothing outside the folder is changed, so **Remove...** returns the phone to how it was, apart
 from what a package changed outside the folder on its own.
@@ -137,9 +138,10 @@ source is not signed; install its packages in Irisin.
 ## Tweaks {#tweaks-do-not-work}
 
 Tweaks are packages that inject code into other apps or into SpringBoard. They need an injector,
-here **ElleKit**, which many tweaks depend on (often as `mobilesubstrate`). On this phone they
-work only after **Phone > Jailbreak > Fix tweak signatures** (from 0.5.40), and that
-has to be run again after each package that brings libraries. Up to 0.5.39 this page said tweaks
+here **ElleKit**, which many tweaks depend on (often as `mobilesubstrate`). On a phone made with
+0.5.43 or later they load without anything more. On a phone made before, they work only after
+**Phone > Jailbreak > Fix tweak signatures** (from 0.5.40), and that has to be run again after
+each package that brings libraries. Up to 0.5.39 this page said tweaks
 did not work at all, and gave the wrong reason; the reason is below.
 
 **What goes wrong.** Packages sign their libraries with `ldid`: a signature with the code's
@@ -153,8 +155,17 @@ crash report. ElleKit's loader goes into nearly every new process, so after it i
   Removing a package in Irisin then fails with "Operation failed".
 
 vphone-cli found the same and, in its release 2.20.0, sets `CS_ADHOC` on such libraries inside
-the phone. Phones made by this project have vphone-cli 2.17.1's components, which do not, so the
-window does it from the PC.
+the phone: its launchd hook and SystemHook do it before a library is loaded, and its vphoned after
+package installs. Phones made with 0.5.43 or later have those parts. Phones made before have
+vphone-cli 2.17.1's, which do not, so for them the window does it from the PC.
+
+**A phone made with 0.5.43** (iPhone 16, iOS 27.0.1, 2026-12-15): ElleKit 1.2-3, PreferenceLoader
+2.2.8, AltList 1.0.11 and Choicy 1.5.4 were installed with `dpkg` as root after the base system.
+Their package scripts ran, the phone set `CS_ADHOC` on ElleKit's library itself, Settings opened,
+the shell worked, no crash report was written, and Choicy's **Launch Without Tweaks** showed on a
+Home Screen icon after SpringBoard restarted. **Fix tweak signatures** was not run.
+
+For a phone made before 0.5.43:
 
 **Fix tweak signatures** looks at every library and bundle in the jailbreak's folder (outside its
 apps): the `.dylib` files, `Library/Frameworks` and `Library/PreferenceBundles`. Where a
@@ -228,6 +239,7 @@ Checked on 2026-12-13 on the test PC:
 | Kept after a shutdown and a start | yes | not tried |
 | ElleKit, as installed | breaks Settings and the shell | breaks Settings and the shell |
 | ElleKit and Choicy after Fix tweak signatures | yes: Settings, SSH and the tweak in SpringBoard work | not tried |
+| ElleKit and Choicy on a phone made with 0.5.43, no fix | yes: Settings, the shell and the tweak in SpringBoard work | not tried |
 | Remove... | yes, 11 s | yes, 8 s, also with ElleKit installed |
 
 Not checked:
