@@ -237,6 +237,31 @@ watched for 30 seconds to a few minutes, only as far as recorded. Phira's text a
 remain unexplained. Games in play beyond ClassiCube's generated world were not tried in
 this pass.
 
+## Nine free apps on 0.5.50's emulator
+
+2026-12-17, the emulator build that ships in 0.5.50 (the same graphics and QEMU sources as
+0.5.43), the iPhone 16 on iOS 27.0.1 made with 0.5.36, same PC and NVIDIA GPU. Each `.ipa` is
+the project's own unencrypted release, downloaded from its release page; the main binary of
+each was checked to be unencrypted. Each was installed and opened with `tools/try-app.py` and
+left for 60 seconds without a touch, then opened once more, its first-run prompt (notifications,
+or iTorrent's cellular question, which was left open) dismissed with one tap, and a picture taken
+about 50 seconds later. No game was played and no game data was added.
+
+| App | Version | Installs | Starts | Draws | What happens |
+|---|---|---|---|---|---|
+| [Foxwick](https://github.com/atomsprout/foxwick-release) (free) | 1.9 (25) | yes, 6 s | yes | yes | Its title screen, in landscape: the fox, the fire, the moon and the Play button. |
+| Block Drop | 1.0.82 | yes, 5 s | yes | yes, with a defect | A falling-block game that plays itself while idle: score, next piece and the board draw, but **every placed piece is solid black** with a coloured edge. Whether the pieces are meant to be coloured was not checked on a real device. |
+| Grimoji | 0.4.3 | yes, 14 s | yes | yes, with a defect | Its match board and timer after the notification prompt. Water drops and some emoji draw in colour; **the fire and rock tiles are solid black shapes**. Not checked on a real device. |
+| LÖVE template | 0.1.2 | yes, 2 s | yes | yes | A night forest scene with two moving eyes and a flame, in landscape, using 0.7 guest CPUs. |
+| [PPSSPP](https://github.com/hrydgard/ppsspp) | 2.0.1 | yes, 4 s | yes | yes | Its Games tab listing the app's folder. No game was run. |
+| [iSH](https://github.com/ish-app/ish) | build 494 | yes, 2 s | yes | yes | The Alpine welcome text and a shell prompt. Nothing was typed. |
+| [iTorrent](https://github.com/XITRIX/iTorrent) | 2.3.0 | yes, 3 s | yes | yes | A notification prompt, then its "Allow Cellular Usage" page. |
+| [Delta](https://github.com/rileytestut/Delta) | 1.6 | yes, 4 s | yes | yes | Its Games / No Games screen. |
+| [Aidoku](https://github.com/Aidoku/Aidoku) | 0.9.1 | yes, 2 s | yes | yes | Its Library page, with a notification prompt over it. |
+
+All nine were still running at the end of their minute. The black shapes in Block Drop and
+Grimoji look like ETPad's black surfaces (see below), but that was not looked into.
+
 ## ETPad and Phira: what was found
 
 Looked into on 2026-12-16 and 2026-12-17, about a day each at most, on the PC and iPhone 16

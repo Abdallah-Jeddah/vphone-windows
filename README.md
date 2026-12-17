@@ -18,7 +18,7 @@ rendered by the host GPU.
   <sub>iPhone 16 (top) and iPhone Duo, folded and unfolded (bottom). <a href="https://atomsprout.com/vphone-windows/">More on the site</a>.</sub>
 </p>
 
-> **Status: 0.5.43 (2026-12-15), early proof of feasibility.** It boots and is usable on one machine. There is
+> **Status: 0.5.50 (2026-12-17), early proof of feasibility.** It boots and is usable on one machine. There is
 > an installer for the emulator, but you still make the phone image yourself. It is not fast and
 > has had only a few hours of testing. See [What works](#what-works) and
 > [Known limits](#known-limits) before expecting anything.
@@ -493,10 +493,13 @@ The plan, with what is realistic and the open tasks for each version, is in
 - **0.5.43, done:** a new phone gets vphone-cli 2.20.0's parts inside the phone, which mark tweak
   libraries themselves: ElleKit and Choicy loaded on a new iPhone 16 without **Fix tweak
   signatures**. Phones made before still need it.
-- **Next** (planned 2026-12-13, reordered 2026-12-15; details in the roadmap): OpenGL ES drawing
-  in two games that fail on the test PC (ETPad's black walls, Phira's letters), with at most a
-  day each. Then a table of games played for ten to fifteen minutes each, once the files are
-  agreed.
+- **0.5.50, done:** the maker makes its WSL environment again when that environment's folder was
+  deleted (issue 53). The two OpenGL ES games were looked into for about a day each and not
+  fixed: ETPad's textures are already black when the game hands them over, so the colour is lost
+  on the phone's CPU; Phira's glyph cache keeps adding the same letters. Details in the
+  compatibility page.
+- **Next** (details in the roadmap): a table of games played for ten to fifteen minutes each,
+  once the files are agreed.
 
 Not planned: Apple ID sign-in, the App Store and iMessage. A virtual phone does not pass
 Apple's device check and no workable route is known.

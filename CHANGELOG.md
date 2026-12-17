@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.5.50 — 2026-12-17
+
+The version number goes from 0.5.43 to 0.5.50 at the owner's request; there are no releases
+0.5.44 to 0.5.49.
+
 ### Fixed
 
 - The maker no longer stops at once with `Wsl/Service/CreateInstance/MountDisk/ERROR_PATH_NOT_FOUND`
@@ -12,6 +17,21 @@
   registration pointed at a missing folder: it reported the missing disk and removed the
   registration, and the working `vphone-make` was left alone. A full make after deleting the
   real folder was not done.
+
+### Documentation
+
+- The compatibility page says what was found about ETPad's black walls and Phira's missing
+  letters after about a day each; neither is fixed. It also lists nine free apps tried on
+  2026-12-17 (Foxwick, Block Drop, Grimoji, a LÖVE template, PPSSPP 2.0.1, iSH, iTorrent, Delta,
+  Aidoku): all installed, started and drew; Block Drop and Grimoji show some coloured shapes as
+  solid black.
+
+### Checked
+
+- The installed 0.5.50, `tools/smoke.py` on an iPhone 16 (iOS 27.0.1) on the NVIDIA test PC,
+  2026-12-17: PASS. iOS answered after 114 s; Settings, Safari and Foxwick opened; iOS shut down
+  from inside in 9 s; no crash or refused line. The emulator and graphics library are built from
+  the same sources as 0.5.43.
 
 ## 0.5.43 — 2026-12-15
 
