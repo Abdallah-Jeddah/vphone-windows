@@ -209,6 +209,22 @@ try {
     if ($ownDistro) {
         try { $names = @(& wsl.exe -l -q 2>$null) } catch { $names = @() }
         $exists = @($names | ForEach-Object { ($_ -replace "`0", '').Trim() }) -contains $Distro
+        if ($exists) {
+            # An environment whose folder was deleted stays registered but cannot start
+            # (Wsl/Service/CreateInstance/MountDisk/ERROR_PATH_NOT_FOUND). Its disk is gone, so
+            # nothing is lost by removing the registration and making it again.
+            $reg = Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss -ErrorAction SilentlyContinue |
+                Get-ItemProperty | Where-Object { $_.DistributionName -eq $Distro } | Select-Object -First 1
+            if ($reg -and $reg.BasePath) {
+                $vhdName = 'ext4.vhdx'; if ($reg.VhdFileName) { $vhdName = $reg.VhdFileName }
+                $vhd = Join-Path ($reg.BasePath -replace '^\\\\\?\\', '') $vhdName
+                if (-not (Test-Path -LiteralPath $vhd)) {
+                    Write-ProgressLine "PROGRESS The build environment's disk $vhd is missing (its folder was deleted or moved); making the environment again."
+                    & wsl.exe --unregister $Distro | Out-Null
+                    $exists = $false
+                }
+            }
+        }
     }
     # Say what is wrong with the destination now, not after hours of work.
     $copyStarted = Test-Path -LiteralPath (Join-Path $Destination '.vphone-copy-started')

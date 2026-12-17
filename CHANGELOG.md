@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The maker no longer stops at once with `Wsl/Service/CreateInstance/MountDisk/ERROR_PATH_NOT_FOUND`
+  when the folder of its WSL environment `vphone-make` was deleted or moved: the environment
+  stayed registered but its disk was gone. The maker now sees that the disk is missing, removes
+  the registration and makes the environment again. Reported in issue 53. Checked on 2026-12-17
+  only by reading the registry on the test PC (an environment whose disk exists is left alone);
+  a full run with a deleted folder was not done.
+
 ## 0.5.43 — 2026-12-15
 
 ### Changed
