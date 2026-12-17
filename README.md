@@ -1,6 +1,6 @@
 # vphone-windows
 
-**English** | [简体中文](README.zh-CN.md)
+**English** | [العربية: دليل البدء السريع](QUICKSTART_AR.md) | [简体中文](README.zh-CN.md)
 
 **[Site](https://atomsprout.com/vphone-windows/)** · **[Documentation](https://atomsprout.com/vphone-windows/docs/guide/overview)** · **[How it works](https://atomsprout.com/vphone-windows/blog/2026/12/06/how-it-works)** · **[FAQ](https://atomsprout.com/vphone-windows/docs/guide/faq)** · **Videos: [iPhone Duo](https://www.youtube.com/shorts/Vtjr6on3_A0), [iPhone 16](https://www.youtube.com/shorts/Ipp85Rp3m1o)**
 
