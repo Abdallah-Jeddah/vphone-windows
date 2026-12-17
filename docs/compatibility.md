@@ -89,7 +89,7 @@ window, and sound was not listened to.
 | App | What was done | What was seen |
 |---|---|---|
 | ClassiCube 1.3.9 | Singleplayer, upright and in landscape; drag to look; walk pad held | A generated world at 115 to 120 frames/s; the view turns. On a phone where its 19.57 MB of resources were not downloaded, the world draws in plain colours without textures, as the app says it will. Placing or breaking a block was tried with taps and not seen to happen. |
-| ETPad 0.1.1 | Practice with Bots, maps Goldrush and Oasis; joined the Allies; turned, fired | The round loads in about a minute and runs at 32 to 45 frames/s with ETPad at 1.2 guest CPUs. The engine's team screen, the heads-up display, the compass, the weapon and messages about the bots draw; turning works, a shot is counted, the bots hit the player. **The world itself is almost black**: plants and a light's glow can be made out, walls, ground and sky cannot. On Oasis, a daytime map, the sky, the palms and far hills draw, dimly, and every wall and the ground are flat black shapes: the surfaces that a Quake 3 engine lights with light maps. Cause not looked into. |
+| ETPad 0.1.1 | Practice with Bots, maps Goldrush and Oasis; joined the Allies; turned, fired | The round loads in about a minute and runs at 32 to 45 frames/s with ETPad at 1.2 guest CPUs. The engine's team screen, the heads-up display, the compass, the weapon and messages about the bots draw; turning works, a shot is counted, the bots hit the player. **The world itself is almost black**: plants and a light's glow can be made out, walls, ground and sky cannot. On Oasis, a daytime map, the sky, the palms and far hills draw, dimly, and every wall and the ground are flat black shapes: the surfaces that a Quake 3 engine lights with light maps. See [ETPad and Phira: what was found](#etpad-and-phira-what-was-found). |
 | OpenTTDPad 0.2.1 | New Game, Generate | A 256 x 256 map is generated and the game runs (the date advances) at 27 to 31 frames/s in the first seconds and 60 after; the toolbar answers taps. Nothing was built. |
 | iDOS 2.1 | Opened its keyboard, typed `dir` and Enter | The command and the directory listing appear on the DOS screen; 9 frames/s at the prompt (the cursor blinking), 0.24 guest CPUs. No DOS program was run. |
 | PPSSPP 1.20.4 | Main menu, Settings | Menu at 47 to 48 frames/s; Settings > Graphics shows Backend: OpenGL. No game was run. |
@@ -236,6 +236,35 @@ were tried; AMD, Intel, iPad, iPhone Duo and other iOS versions were not. Each a
 watched for 30 seconds to a few minutes, only as far as recorded. Phira's text and trails
 remain unexplained. Games in play beyond ClassiCube's generated world were not tried in
 this pass.
+
+## ETPad and Phira: what was found
+
+Looked into on 2026-12-16 and 2026-12-17, about a day each at most, on the PC and iPhone 16
+(iOS 27.0.1) described above, with a debug build of the 0.5.43 emulator that logs texture
+uploads and replaces chosen guest shaders. Neither was fixed.
+
+**ETPad's black walls.** The light-mapped surfaces are drawn by two fragment shaders. Changed to
+draw magenta, they colour the walls and ground, so the right shaders run on the right surfaces.
+Changed to show only the light map, or only the base texture, the walls stay black, and the
+base texture reads as colour 0 with alpha 1. The upload log shows why: for about 1,400 of
+ETPad's textures the data the game hands over for upload is already (0, 0, 0, 255) in every
+pixel when the host reads it, before any GPU work. The colour is lost on the phone's CPU, in
+the step that turns the game's RGB pixels into RGBA. The game uses software gamma ("GAMMA:
+software w/ 0 overbright bits" in its console log), so every texture passes through a gamma
+table first. Turning off the emulator's host floating-point instructions (`VPHONE_NATIVE_FP=0`),
+its fast Neon float32 path (`VPHONE_FAST_F32=0`), long translated blocks (`VPHONE_LONG_TB=0`)
+and inline cache-line zeroing (`VPHONE_INLINE_ZVA=0`) left the count about the same and the
+walls black. Which instruction goes wrong was not found.
+
+**Phira's missing letters.** The glyph atlas (2048 by 2048, RGBA8) is uploaded whole each time
+it changes, and the uploaded data does hold the missing letters. The game adds the same
+letters to the atlas again and again, so its glyph cache misses for them on every frame; the
+letters that are missing on screen are likely drawn from a copy added after the last upload.
+Turning off the emulator's floating-point paths, as above, changed nothing. Why the cache
+misses was not found.
+
+Not tried: AMD and Intel GPUs, ETPad on other maps beyond a first look at Oasis and Goldrush,
+and Phira beyond its home screen.
 
 ## osu! in play
 
